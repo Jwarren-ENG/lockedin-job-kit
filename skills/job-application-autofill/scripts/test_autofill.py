@@ -36,6 +36,44 @@ class AutofillTests(unittest.TestCase):
         self.config["rules"][0]["scope"] = {"country": "CA"}
         self.assertEqual(self.output()["action"], "unresolved")
 
+    def test_sponsorship_answers_require_confirmed_country_timing_and_wording(self):
+        question = 'Will you now or in the future require sponsorship?'
+        self.manifest['context']['country'] = 'Exampleland'
+        field = self.manifest['fields'][0]
+        field.update(label=question, kind='select', options=['Yes', 'No'])
+        search = {'internationalStudentMode': True, 'targetWorkCountry': 'Exampleland'}
+        self.sources['profile'].update(confirmed_at='candidate review', search=search)
+        rule = {'id': 'sponsorship', 'aliases': [question], 'confirmed': True,
+                'scope': {'country': 'Exampleland'}, 'sponsorshipPeriod': 'nowOrFuture',
+                'source': {'name': 'profile', 'pointer': '/search/sponsorshipNeed'},
+                'value_map': {'none': 'No', 'future': 'Yes', 'now': 'Yes'}}
+        self.config['rules'] = [rule]
+        for need, answer in [('none', 'No'), ('future', 'Yes'), ('now', 'Yes')]:
+            search['sponsorshipNeed'] = need
+            self.assertEqual(self.output()['value'], answer)
+            self.assertEqual(self.output()['action'], 'select')
+        field['label'] = 'Are you currently authorized to work here?'
+        self.assertEqual(self.output()['action'], 'unresolved')
+        field['label'] = 'Will you need sponsorship later?'
+        rule.update(aliases=[field['label']], sponsorshipPeriod='future')
+        self.assertEqual(self.output()['action'], 'unresolved')
+        search['sponsorshipNeed'] = 'unknown'
+        self.assertEqual(self.output()['action'], 'unresolved')
+        search['sponsorshipNeed'] = 'future'
+        self.assertEqual(self.output()['value'], 'Yes')
+        field['label'] = 'Do you require sponsorship to start?'
+        rule.update(aliases=[field['label']], sponsorshipPeriod='now', value_map={'future':'No'})
+        self.assertEqual(self.output()['value'], 'No')
+        self.manifest['context']['country'] = 'Elsewhere'
+        self.assertEqual(self.output()['action'], 'unresolved')
+        self.manifest['context']['country'] = 'Exampleland'
+        for patch in [{'targetWorkCountry':'Elsewhere'}, {'internationalStudentMode':False}]:
+            self.sources['profile']['search'] = search | patch
+            self.assertEqual(self.output()['action'], 'unresolved')
+        self.sources['profile']['search'] = search
+        rule['scope'] = {}
+        self.assertEqual(self.output()['action'], 'unresolved')
+
     def test_employer_override_wins(self):
         scoped = copy.deepcopy(self.config["rules"][0])
         scoped.update(id="company-email", scope={"company": "Example"})

@@ -36,7 +36,21 @@ def source_value(rule, sources):
     ref = rule["source"]
     if re.search(r"password|secret|token|credential|otp", ref["pointer"], re.I):
         raise ValueError("Credential sources are forbidden")
-    value = pointer(sources[ref["name"]], ref["pointer"])
+    source = sources[ref["name"]]
+    value = pointer(source, ref["pointer"])
+    if ref["pointer"] == "/search/sponsorshipNeed":
+        search = source["search"]
+        country = search.get("targetWorkCountry")
+        scope_country = rule.get("scope", {}).get("country")
+        if (search.get("internationalStudentMode") is not True or not source.get("confirmed_at")
+                or not isinstance(country, str) or not country.strip()
+                or not isinstance(scope_country, str) or country.strip().casefold() != scope_country.strip().casefold()):
+            raise ValueError("Sponsorship answer needs a confirmed profile and matching country scope")
+        period = rule.get("sponsorshipPeriod")
+        if period not in {"now", "future", "nowOrFuture"} or not rule.get("value_map"):
+            raise ValueError("Review sponsorship timing and the observed answer choices")
+        if value not in ("none", "now", "future") or (value == "now" and period == "future"):
+            raise ValueError("The candidate has not confirmed sponsorship needs for this period")
     if value is None or value == "":
         raise ValueError("Confirmed source is missing")
     source_hash = digest(value)
