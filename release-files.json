@@ -73,6 +73,7 @@
     "ui/src/ResumeIntake.tsx",
     "docs/index.html",
     "tests/test-usage-planner.mjs",
-    "docs/.nojekyll"
+    "docs/.nojekyll",
+    "downloads/job-search-kit.zip"
   ]
 }

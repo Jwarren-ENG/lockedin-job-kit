@@ -1,6 +1,6 @@
 {
   "name": "job-search-kit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Interview-led job discovery, truthful résumés, private tracking and optional scheduled applications with #LOCKEDIN Job Kit.",
   "author": {
     "name": "#LOCKEDIN Job Kit"
@@ -14,7 +14,7 @@
     "category": "Productivity",
     "capabilities": [],
     "defaultPrompt": [
-      "Ask for my résumé first, then show me the extracted facts to confirm.",
+      "Start setup. Check the skill, job email, Firecrawl and in-chat browser with me, then review my résumé.",
       "Find new roles matching my profile.",
       "Check my application responses and tracker."
     ]

@@ -5,6 +5,7 @@ __pycache__/
 private/
 *.plugin
 *.zip
+!/downloads/job-search-kit.zip
 node_modules/
 ui/style.generated.css
 dist/
