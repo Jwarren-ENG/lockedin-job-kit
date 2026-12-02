@@ -47,6 +47,14 @@ You need **one compatible assistant**, not every app below. Start on a computer;
 
 The setup form opens in your existing browser. Node.js and developer build tools are not needed to open it. Email connectors are connected inside your chosen assistant; the kit does not need your email password. Resume PDF creation uses the assistant's available LaTeX/PDF tools, which setup will check separately.
 
+### Optional Firecrawl setup
+
+Firecrawl lets your assistant read public employer postings. In **Job preferences**, select **Help me connect Firecrawl** to bring setup instructions into your chat. Leave it unchecked to skip. You can still use your usual browser or paste a posting.
+
+1. If you are enrolled in an eligible academic program, you can claim 10,000 credits once for educational or personal projects. Register with your academic email. In Settings → Billing, enter **STUDENTEDU**, then complete the ID check yourself on Firecrawl. [Student program and eligibility](https://www.firecrawl.dev/student-program)
+2. Open the Firecrawl connector for your assistant. Sign in and approve access through the browser. Keep passwords, ID documents, API keys and tokens out of chat and setup files. [ChatGPT and Codex](https://docs.firecrawl.dev/integrations/chatgpt-codex) · [Claude and Claude Code](https://docs.firecrawl.dev/quickstarts/claude-code) · [Claude Desktop and Cowork](https://docs.firecrawl.dev/quickstarts/claude-desktop) · [OAuth setup](https://docs.firecrawl.dev/mcp-server)
+3. In a chat with Firecrawl enabled, paste a public employer posting URL and ask “Use Firecrawl to read this listing. What are the job title and official link?” A matching title and link verify this connection. If the tool cannot read the listing, continue with a browser or pasted text.
+
 ### Open the setup form
 
 1. Download the [current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip) and unzip it. If your computer asks where to extract it, choose a new folder called `job-search-kit`. You don't need to build the interface.

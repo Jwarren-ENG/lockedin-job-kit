@@ -27,6 +27,7 @@ function App() {
   const [history,setHistory] = useState('skip');
   const [grants,setGrants] = useState<Record<string,boolean>>({});
   const [internationalMode,setInternationalMode] = useState(false);
+  const [firecrawlSetup,setFirecrawlSetup] = useState(false);
   const [need,setNeed] = useState('unknown');
   const [confirmed,setConfirmed] = useState(false);
   const [message,setMessage] = useState('');
@@ -62,6 +63,7 @@ function App() {
     for(const key of ['roles','locations','work_modes','employment_types','seniority','excluded_companies']) search[key]=list(search[key]);
     for(const key of ['minimum_base','preferred_base']) search[key]=search[key]===''?null:Number(search[key]);
     search.sources=[];
+    search.firecrawlSetup=firecrawlSetup;
     search.internationalStudentMode=internationalMode;
     search.targetWorkCountry=internationalMode ? value('targetWorkCountry') : '';
     search.sponsorshipNeed=internationalMode ? need : 'unknown';
@@ -120,6 +122,16 @@ function App() {
                 </fieldset>
               </>}
             </div>}
+            {section==='search' && <div className="mb-6 flex flex-col gap-2">
+              <div className="flex items-center gap-2"><Checkbox id="firecrawlSetup" checked={firecrawlSetup} onCheckedChange={v=>setFirecrawlSetup(v===true)}/>
+                <Label htmlFor="firecrawlSetup">Help me connect Firecrawl</Label></div>
+              <p className="text-sm">Use Firecrawl to read public job postings, or leave this unchecked to skip. Eligible students can claim 10,000 credits once.</p>
+              {firecrawlSetup && <div className="space-y-2 text-sm">
+                <p>Enrolled in an eligible academic program? Sign up with your academic email, enter <strong>STUDENTEDU</strong> in Settings → Billing and complete the ID check yourself on Firecrawl. Credits are for personal or educational projects. <a className="underline" href="https://www.firecrawl.dev/student-program" target="_blank" rel="noreferrer">Student program</a></p>
+                <p>Choose ChatGPT/Codex or Claude in the <a className="underline" href="https://docs.firecrawl.dev/mcp-server" target="_blank" rel="noreferrer">connector guide</a> and sign in through your browser. Keep IDs, passwords, tokens and API keys out of chat.</p>
+                <p>Once connected, ask Firecrawl in your chat to read one public employer posting and return its title and official link.</p>
+              </div>}
+            </div>}
             <div className="grid gap-4 sm:grid-cols-2">{spec[section].filter(([key])=>!facts[key]).map(field=>renderField(section,field))}</div>
             {spec[section].some(([key])=>facts[key]) && <details className="mt-5"><summary className="cursor-pointer font-medium">Review details already filled from my résumé</summary>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">{spec[section].filter(([key])=>facts[key]).map(field=>renderField(section,field))}</div></details>}
@@ -147,13 +159,14 @@ function App() {
             <p>{sponsorshipOptions[need]}</p>
             <Button type="button" variant="ghost" onClick={()=>go(2)}>Edit work authorization search</Button>
           </div>}
+          <p>Firecrawl setup: {firecrawlSetup?'Help requested in my chat':'Skipped'}</p>
           <ul className="list-disc pl-6"><li>Past chats: {history==='skip'?'skipped':history==='excerpt'?'only excerpts you choose to paste':'only the named conversations for this setup'}</li>{choices.filter(([key])=>key!==historyKey && grants[key]).map(([key,label])=><li key={key}>{label}</li>)}</ul>
           <div className="flex gap-2"><Checkbox id="confirmed" checked={confirmed} onCheckedChange={v=>setConfirmed(v===true)}/><Label htmlFor="confirmed">I reviewed these answers and permissions.</Label></div>
         </section>
         <div className="flex flex-wrap gap-2">
           {step>0 && <Button variant="outline" type="button" onClick={()=>go(step-1)}>Back</Button>}
           <Button type="submit">{step===7?'Download my setup':'Continue'}</Button>
-          {step===7 && <Button type="button" variant="outline" onClick={()=>{setFacts(null);setInternationalMode(false);setGrants({});setHistory('skip');setConfirmed(false);setStep(0);setMessage('');}}>Clear form</Button>}
+          {step===7 && <Button type="button" variant="outline" onClick={()=>{setFacts(null);setFirecrawlSetup(false);setInternationalMode(false);setGrants({});setHistory('skip');setConfirmed(false);setStep(0);setMessage('');}}>Clear form</Button>}
         </div>
         <p id="result" role="status" className="text-sm">{message}</p>
       </form>

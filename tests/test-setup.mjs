@@ -71,6 +71,12 @@ try {
  assert.equal(await page.locator('#identity_name').inputValue(),'Alex Example');
  assert.equal(await page.locator('#identity_application_email').inputValue(),'applicant@example.com');
  await next(); await page.locator('#search_roles').fill('Purchasing coordinator');
+ const firecrawl=page.getByRole('checkbox',{name:'Help me connect Firecrawl'});
+ assert.equal(await firecrawl.isChecked(),false);
+ await firecrawl.focus(); await page.keyboard.press('Space');
+ assert.equal(await page.getByRole('link',{name:'Student program'}).getAttribute('href'),'https://www.firecrawl.dev/student-program');
+ assert.equal(await page.getByRole('link',{name:'connector guide'}).getAttribute('href'),'https://docs.firecrawl.dev/mcp-server');
+ assert.ok(await page.getByText('STUDENTEDU',{exact:true}).isVisible());
  const mode=page.getByRole('checkbox',{name:'Check employer postings for work authorization and sponsorship'});
  assert.equal(await mode.isChecked(),false);
  assert.equal(await page.locator('#targetWorkCountry').count(),0);
@@ -104,6 +110,7 @@ try {
  assert.equal(data.profile.identity.name,'Alex Example');
  assert.equal(data.profile.search.preferred_base,85000);
  assert.deepEqual(data.profile.search.sources,[]);
+ assert.equal(data.profile.search.firecrawlSetup,true);
  assert.equal(data.profile.search.internationalStudentMode,true);
  assert.equal(data.profile.search.targetWorkCountry,'Sampleland');
  assert.equal(data.profile.search.sponsorshipNeed,'future');
@@ -116,7 +123,7 @@ try {
  assert.equal(data.demographics.gender,'Prefer not to disclose');
  for(let i=0;i<7;i++)await back();
  await page.getByRole('radio',{name:/paste a relevant excerpt/}).check();
- await next(); await next(); await mode.uncheck();
+ await next(); await next(); await mode.uncheck(); await firecrawl.uncheck();
  for(let i=2;i<7;i++)await next();
  const second=page.waitForEvent('download');await save();
  const optedOut=JSON.parse(await fs.readFile(await (await second).path(),'utf8'));
@@ -124,6 +131,7 @@ try {
  assert.equal(optedOut.profile.search.targetWorkCountry,'');
  assert.equal(optedOut.profile.search.sponsorshipNeed,'unknown');
  assert.equal(optedOut.permissions.grants.read_chat_history,false);assert.equal(optedOut.profile.scope_notes.history,'');
+ assert.equal(optedOut.profile.search.firecrawlSetup,false);
  assert.equal(optedOut.profile.history_choice,'excerpt');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
  await page.getByRole('button',{name:'Clear form'}).click();

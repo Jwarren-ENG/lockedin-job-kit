@@ -16,6 +16,8 @@ The dollar amounts are planning budgets. You can use any edition with tools you 
 
 Open the [workload planner in this checkout](docs/index.html) to estimate turns, review time, API charges, Codex purchased credits and local electricity at your daily pace. For included subscription usage, enter the allowance and reset window shown in your account. [Open the current browser preview](https://htmlpreview.github.io/?https://github.com/Jwarren-ENG/lockedin-job-kit/blob/main/docs/index.html). To use this version offline, download the HTML file from this checkout.
 
+For help connecting Firecrawl to read public postings, including the student credit offer, see [optional Firecrawl setup](START_HERE.md#optional-firecrawl-setup).
+
 **Browser setup for any edition.** Open `assets/setup.html` in the extracted folder. Review your résumé facts and continue to **Job preferences**. To compare sponsorship terms, select **Check employer postings for work authorization and sponsorship**, enter the country where you plan to work, and choose when you need sponsorship. You can leave either answer open. Download the reviewed setup to a private folder and give it to your chosen assistant with the edition starter. [Browser setup instructions](START_HERE.md#open-the-setup-form)
 
 **First time in chat?** Open the [Lite starter text](CHAT_STARTER.txt), copy it into a private ChatGPT or Claude conversation and press Send. It should ask only for your résumé or work history first. After you check its summary, you can choose whether to use a specific past chat, then answer questions about roles, relocation, salary and other missing details. If you have never had a paid job, start with coursework, volunteering or a project you enjoyed.
