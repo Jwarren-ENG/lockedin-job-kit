@@ -65,6 +65,69 @@ class Workflow(unittest.TestCase):
         kit.import_profile(self.w, path, 'Confirmed after reviewing')
         self.assertEqual(kit.read(self.w/'profile.json')['search']['targetWorkCountry'], 'Exampleland')
 
+    def test_sponsorship_fit_by_period_and_evidence(self):
+        profile = {'confirmed_at': 'reviewed', 'search': {'internationalStudentMode': True,
+                   'targetWorkCountry': 'Exampleland'}}
+        url = 'https://example.test/jobs/analyst'
+        evidence = {'officialPostingVerified': True, 'postingUrl': url, 'country': 'Exampleland',
+                    'quote': 'Sponsorship available to start. Future support is not offered.',
+                    'now': 'available', 'future': 'unavailable'}
+        job = {'url': url, 'workAuthorizationEvidence': evidence}
+        for need, expected in [('now','compatible'), ('future','conflict'), ('none','compatible'), ('unknown','review')]:
+            with self.subTest(need=need):
+                profile['search']['sponsorshipNeed'] = need
+                self.assertEqual(kit.sponsorship_fit(profile, job)[0], expected)
+        profile['search']['sponsorshipNeed'] = 'future'
+        for patch in [{'country': 'Elsewhere'}, {'quote': '  '}, {'officialPostingVerified': 'true'},
+                      {'postingUrl': url+'/other'}, {'postingUrl': 'not a URL'}, {'future': 'unknown'},
+                      {'future': 'maybe'}, {'now': [], 'future': 'unavailable'}]:
+            with self.subTest(patch=patch):
+                self.assertEqual(kit.sponsorship_fit(profile, dict(job, workAuthorizationEvidence=evidence | patch))[0], 'review')
+        profile['confirmed_at'] = None
+        self.assertEqual(kit.sponsorship_fit(profile, job)[0], 'review')
+
+    def test_discover_refresh_and_reserve_sponsorship(self):
+        setup = self.profile(auto=True)
+        bundle = kit.read(setup)
+        bundle['profile']['search'].update(internationalStudentMode=True, targetWorkCountry='Exampleland',
+                                           sponsorshipNeed='future')
+        kit.write(setup, bundle)
+        kit.import_profile(self.w, setup, 'Candidate reviewed country and future need')
+        url = 'https://example.test/jobs/analyst'
+        job = {'company': 'Example Company', 'role': 'Analyst', 'url': url}
+        evidence = {'country': 'Exampleland', 'quote': 'No sponsorship now or later.',
+                    'officialPostingVerified': True, 'postingUrl': url, 'now': 'unavailable', 'future': 'unavailable'}
+        def discover():
+            return kit.upsert(self.w, self.source('job.json', job))
+        self.assertEqual(discover()['workAuthorizationFit'], 'review')
+        job['workAuthorizationEvidence'] = evidence
+        blocked = discover()
+        self.assertEqual(blocked['workAuthorizationFit'], 'conflict')
+        jid = blocked['id']
+        review = self.review(jid)
+        self.assertFalse(kit.reserve(self.w, jid, review)['allowed'])
+        evidence.update(quote='Future sponsorship is available.', now='unknown', future='available')
+        self.assertEqual(discover()['workAuthorizationFit'], 'compatible')
+        self.assertFalse(kit.reserve(self.w, jid, review)['allowed'])
+        checked = kit.read(review)
+        checked['fit_evidence'] = {'workAuthorizationEvidence': evidence.copy()}
+        kit.write(review, checked)
+        evidence.update(quote='Sponsorship available for this position after hire.')
+        discover()
+        self.assertFalse(kit.reserve(self.w, jid, review)['allowed'])
+        del job['workAuthorizationEvidence']
+        self.assertEqual(discover()['workAuthorizationFit'], 'review')
+        self.assertFalse(kit.reserve(self.w, jid, review)['allowed'])
+        with kit.connect(self.w) as db:
+            self.assertEqual(kit.loadjob(db, jid)['status'], 'Discovered')
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM events WHERE kind='submission_reserved'").fetchone()[0], 0)
+        job['workAuthorizationEvidence'] = evidence
+        discover()
+        checked['fit_evidence']['workAuthorizationEvidence'] = evidence
+        kit.write(review, checked)
+        self.assertTrue(kit.reserve(self.w, jid, review)['allowed'])
+        self.assertFalse(kit.reserve(self.w, jid, review)['allowed'])
+
     def test_computer_permission_precedes_submission(self):
         kit.import_profile(self.w,self.profile(True),'user setup')
         kit.update_permissions(self.w,self.source('changes.json',{'grants':{'use_computer':False}}),'revoked')

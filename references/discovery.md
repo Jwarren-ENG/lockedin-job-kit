@@ -15,6 +15,29 @@ Job JSON for add-job:
 
 Reserve exact requisitions even if the URL changes. Company aliases and external ATS redirects require manual reconciliation. Do not submit simultaneous applications to the same role under alternate titles. Application databases are private and must never be included in the shareable plugin.
 
+## Optional work authorization search
+
+Use this check only when the candidate enabled internationalStudentMode in profile.search. Start with employers hiring in targetWorkCountry and search for the actual role and sponsorship timing. For a candidate needing support, a university international careers board or sponsor directory can supply leads. Also search ordinary postings so silence on sponsorship does not hide a role. For someone who confirms they can work without employer sponsorship, include roles that decline to sponsor. Verify the work location for remote roles. A sponsor directory, company policy, school affiliation or visa free travel cannot establish that a particular opening fits.
+
+For each discovery, open the employer’s current role page or its linked ATS posting. Record the relevant wording, its official URL and the country it applies to. Use the same country name as the candidate after verifying the jurisdiction. Classify each time period separately. Mark a period available or unavailable only when the wording explicitly covers it for this role and the candidate meets any stated conditions. Otherwise use unknown. “Must be authorized to start” by itself says nothing about future support. A screening question, relocation benefit or “may sponsor” is inconclusive. If access or verification fails, send null or omit the evidence in this discovery.
+
+For example, a fictional job at https://example.test/jobs/operations might include this member in the JSON passed to `add-job`:
+
+```json
+{
+  "workAuthorizationEvidence": {
+    "officialPostingVerified": true,
+    "postingUrl": "https://example.test/jobs/operations",
+    "country": "Exampleland",
+    "quote": "For this Exampleland role we cannot sponsor at hire. We offer sponsorship after hire for employees who need it later.",
+    "now": "unavailable",
+    "future": "available"
+  }
+}
+```
+
+Use the returned workAuthorizationFit and workAuthorizationReason before shortlisting. Keep a review item visible with its open question, and exclude a conflict from application selection with its quote. A compatible result covers sponsorship timing only. Independently check the candidate’s confirmed work rights, hours, expiry dates and any other employer conditions before calling a role eligible. Surface missing or conflicting facts for review. Keep the existing application stage and submission history. A corrected profile or a refreshed posting can change a fit decision.
+
 ## Freshness and rotation
 
 Use https://github.com/jobright-ai/2026-Product-Management-New-Grad as an optional PM lead source. Its repository name and aggregator date do not prove cohort eligibility or employer posting date. Exclude retail product demonstration from PM results.

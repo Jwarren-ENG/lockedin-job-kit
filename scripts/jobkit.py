@@ -141,23 +141,70 @@ def import_profile(w, source, evidence):
     with connect(w) as db: event(db,'profile_import',{'permissions_revision':permissions['revision'],'evidence':evidence})
     return {'status':'profile_saved','permission_revision':permissions['revision']}
 
+def sponsorship_fit(profile, job):
+    search = profile.get('search', {})
+    mode = search.get('internationalStudentMode', False)
+    if mode is False:
+        return 'off', ''
+    country = search.get('targetWorkCountry')
+    need = search.get('sponsorshipNeed')
+    if (mode is not True or not profile.get('confirmed_at') or not isinstance(country, str)
+            or not country.strip() or need not in ('none', 'now', 'future')):
+        return 'review', 'Confirm the target work country and sponsorship timing.'
+
+    evidence = job.get('workAuthorizationEvidence')
+    if not isinstance(evidence, dict) or evidence.get('officialPostingVerified') is not True:
+        return 'review', 'Verify the employer posting for this role.'
+    source = evidence.get('postingUrl')
+    try:
+        same_posting = isinstance(source, str) and canonical(source) == job['url']
+    except ValueError:
+        same_posting = False
+    if not same_posting:
+        return 'review', 'Match the evidence URL to the verified role.'
+    job_country = evidence.get('country')
+    if not isinstance(job_country, str) or job_country.strip().casefold() != country.strip().casefold():
+        return 'review', 'Verify that the posting covers the target work country.'
+    quote = evidence.get('quote')
+    if not isinstance(quote, str) or not quote.strip():
+        return 'review', 'Record the relevant wording from the employer.'
+
+    terms = {period: evidence.get(period, 'unknown') for period in ('now', 'future')}
+    if any(value not in ('available', 'unavailable', 'unknown') for value in terms.values()):
+        return 'review', 'Check the employer sponsorship terms.'
+    if need == 'none' and any(value != 'unknown' for value in terms.values()):
+        return 'compatible', 'The candidate needs no employer sponsorship in this country.'
+    if terms.get(need) == 'unavailable':
+        return 'conflict', 'The posting rules out sponsorship for the required period.'
+    if terms.get(need) == 'available':
+        return 'compatible', 'The posting offers sponsorship for the required period.'
+    return 'review', 'The posting leaves the relevant sponsorship terms unclear.'
+
 def upsert(w, source):
     incoming = read(source)
     for field in ('company','role','url'):
         if not incoming.get(field): raise ValueError('Missing job '+field)
     incoming['url'] = canonical(incoming['url'])
+    profile = read(Path(w)/'profile.json')
+    fit, reason = sponsorship_fit(profile, incoming)
     jid = key(incoming)
     with connect(w) as db:
+        db.execute('BEGIN IMMEDIATE')
         # Also match the canonical URL if a requisition was discovered later.
         existing = [json.loads(r[0]) for r in db.execute('SELECT data FROM jobs')]
         old = next((j for j in existing if j['id']==jid or canonical(j['url'])==incoming['url']),None)
         j = old or {'id':jid,'status':'Discovered','first_seen':now(),'submitted_at':None}
+        # A fresh discovery without terms must not reuse evidence from an older posting.
+        j.pop('workAuthorizationEvidence', None)
         for k,v in incoming.items():
             if k not in ('id','status','first_seen','submitted_at','evidence','authorization'): j[k] = v
         putjob(db,j)
         event(db,'job_updated' if old else 'job_discovered',{'url':j['url']},j['id'])
     export(w)
-    return {'id':j['id'],'duplicate':bool(old),'status':j['status']}
+    result = {'id':j['id'],'duplicate':bool(old),'status':j['status']}
+    if fit != 'off':
+        result.update(workAuthorizationFit=fit, workAuthorizationReason=reason)
+    return result
 
 def update_permissions(w, source, evidence):
     changes=read(source)
@@ -178,10 +225,16 @@ def update_permissions(w, source, evidence):
     with connect(w) as db:event(db,'permissions_changed',{'changes':changes,'evidence':evidence,'revision':p['revision']})
     return {'revision':p['revision'],'changed':changes,'note':'Also update the native scheduler if cadence permission changed. Existing employer disclosures cannot be undone.'}
 
-def gate(w, jid, review_file):
-    p = read(Path(w)/'profile.json'); permission = read(Path(w)/'permissions.json'); review = read(review_file)
+def gate(w, j, p, permission, review):
     reasons=[]
-    with connect(w) as db: j=loadjob(db,jid)
+    jid = j['id']
+    fit, reason = sponsorship_fit(p, j)
+    if fit in ('review', 'conflict'):
+        reasons.append(reason)
+    elif fit == 'compatible':
+        reviewed = review.get('fit_evidence')
+        if not isinstance(reviewed, dict) or reviewed.get('workAuthorizationEvidence') != j['workAuthorizationEvidence']:
+            reasons.append('Review the current employer work authorization evidence')
     if permission.get('paused'): reasons.append('Automation is paused')
     if not permission['grants'].get('save_profile'): reasons.append('Profile reuse permission revoked')
     if not permission['grants'].get('use_computer'):
@@ -205,17 +258,18 @@ def gate(w, jid, review_file):
     elif not resume.is_file() or resume.suffix.lower()!='.pdf': reasons.append('Role-specific PDF missing')
     elif review.get('resume_sha256')!=hashlib.sha256(resume.read_bytes()).hexdigest(): reasons.append('Resume changed; review it again')
     if not review.get('answer_evidence'): reasons.append('Confirmed answer sources missing')
-    return j,permission,review,reasons
+    return reasons
 
 def reserve(w,jid,review_file):
-    j,p,r,reasons=gate(w,jid,review_file)
-    if reasons: return {'allowed':False,'reasons':reasons}
     with connect(w) as db:
         db.execute('BEGIN IMMEDIATE')
         current=loadjob(db,jid)
-        if current['status'] in TERMINAL+('Submitting','Submission uncertain','Closed'):
-            return {'allowed':False,'reasons':['Submission already reserved or completed']}
-        zone = ZoneInfo(read(Path(w)/'profile.json').get('search', {}).get('timezone') or 'UTC')
+        profile = read(Path(w)/'profile.json')
+        p = read(Path(w)/'permissions.json')
+        r = read(review_file)
+        reasons = gate(w, current, profile, p, r)
+        if reasons: return {'allowed':False,'reasons':reasons}
+        zone = ZoneInfo(profile.get('search', {}).get('timezone') or 'UTC')
         local_time = datetime.fromisoformat(now()).astimezone(zone)
         midnight = local_time.replace(hour=0, minute=0, second=0, microsecond=0)
         bounds = tuple(t.astimezone(timezone.utc).isoformat() for t in (midnight, midnight + timedelta(days=1)))
