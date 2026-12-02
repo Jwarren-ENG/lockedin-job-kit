@@ -29,6 +29,8 @@
   "search": {
     "internationalStudentMode": false,
     "targetWorkCountry": "",
+    "studentWorkPath": "unknown",
+    "workAuthorizationToday": "unknown",
     "sponsorshipNeed": "unknown",
     "roles": [],
     "locations": [],

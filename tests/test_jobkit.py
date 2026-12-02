@@ -45,7 +45,7 @@ class Workflow(unittest.TestCase):
         path = self.profile()
         bundle = kit.read(path)
         search = bundle['profile']['search']
-        for key in ('internationalStudentMode', 'targetWorkCountry', 'sponsorshipNeed'):
+        for key in ('internationalStudentMode', 'targetWorkCountry', 'sponsorshipNeed', 'studentWorkPath', 'workAuthorizationToday'):
             del search[key]
         bundle['profile']['eligibility']['sponsorship'] = 'Legacy free text'
         kit.write(path, bundle)
@@ -60,10 +60,57 @@ class Workflow(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'search preferences'):
                     kit.import_profile(self.w, path, 'Reviewed setup')
                 self.assertEqual(kit.read(self.w/'profile.json')['search'], saved)
+        bundle['profile']['confirmed_at'] = kit.read(self.w/'profile.json')['confirmed_at']
         search.update(internationalStudentMode=True, targetWorkCountry=' Exampleland ', sponsorshipNeed='future')
         kit.write(path, bundle)
         kit.import_profile(self.w, path, 'Confirmed after reviewing')
         self.assertEqual(kit.read(self.w/'profile.json')['search']['targetWorkCountry'], 'Exampleland')
+
+    def test_us_setup_preserves_confirmed_older_profile(self):
+        setup = self.profile()
+        original = kit.read(setup)
+        search = original['profile']['search']
+        del search['studentWorkPath'], search['workAuthorizationToday']
+        search.update(internationalStudentMode=True, targetWorkCountry='Canada', sponsorshipNeed='none')
+        original['profile']['confirmed_answers'] = {'permit': 'Reviewed Canadian work limits'}
+        kit.write(setup, original)
+        kit.import_profile(self.w, setup, 'Earlier review')
+        saved = kit.read(self.w/'profile.json')
+        permissions = kit.read(self.w/'permissions.json')
+
+        fresh = kit.read(self.profile())
+        fresh['profile']['search'].update(internationalStudentMode=True, targetWorkCountry='United States',
+                                          workAuthorizationToday='no', studentWorkPath='opt')
+        kit.write(setup, fresh)
+        with self.assertRaisesRegex(ValueError, 'Existing confirmed profile'):
+            kit.import_profile(self.w, setup, 'Reviewed a fresh download')
+        self.assertEqual(kit.read(self.w/'profile.json'), saved)
+        self.assertEqual(kit.read(self.w/'permissions.json'), permissions)
+
+        fresh['profile'] = saved
+        fresh['profile']['search'].update(internationalStudentMode=True, targetWorkCountry='United States',
+                                          sponsorshipNeed='unknown', workAuthorizationToday='conditional', studentWorkPath='cpt')
+        kit.write(setup, fresh)
+        kit.import_profile(self.w, setup, 'Reviewed changed country and new answers')
+        updated = kit.read(self.w/'profile.json')
+        self.assertEqual(updated['confirmed_answers'], original['profile']['confirmed_answers'])
+        self.assertEqual(updated['search']['sponsorshipNeed'], 'unknown')
+        with self.assertRaisesRegex(ValueError, 'Existing confirmed profile'):
+            kit.import_profile(self.w, setup, 'Stale bundle')
+
+    def test_us_student_import_rejects_invalid_or_misplaced_answers(self):
+        setup = self.profile()
+        bundle = kit.read(setup)
+        search = bundle['profile']['search']
+        for patch in [dict(studentWorkPath='maybe'), dict(workAuthorizationToday=True),
+                      dict(studentWorkPath='cpt', targetWorkCountry='Canada'),
+                      dict(workAuthorizationToday='yes', internationalStudentMode=False)]:
+            with self.subTest(patch=patch):
+                bundle['profile']['search'] = dict(search, internationalStudentMode=True, targetWorkCountry='United States') | patch
+                kit.write(setup, bundle)
+                with self.assertRaisesRegex(ValueError, 'US student'):
+                    kit.import_profile(self.w, setup, 'Fictional review')
+                self.assertIsNone(kit.read(self.w/'profile.json')['confirmed_at'])
 
     def test_sponsorship_fit_by_period_and_evidence(self):
         profile = {'confirmed_at': 'reviewed', 'search': {'internationalStudentMode': True,

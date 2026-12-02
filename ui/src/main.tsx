@@ -18,7 +18,19 @@ const sponsorshipOptions: Record<string, string> = {
   unknown: 'I’m unsure or want to leave this open',
   none: 'I need no employer sponsorship now or in the future',
   now: 'I need employer sponsorship to start work',
-  future: 'I can start without sponsorship and will need it later'
+  future: 'I need sponsorship later, but not to start'
+};
+
+const studentPaths: Record<string,string> = {
+  unknown:'Unsure or prefer to skip', cpt:'CPT', opt:'OPT', stem_opt:'STEM OPT', other:'Other'
+};
+const currentAuthorization: Record<string,string> = {
+  unknown:'Unsure or prefer to skip', yes:'Yes', no:'No', conditional:'It depends on the role or employer'
+};
+
+const detailLabels: Record<string,string> = {
+  eligibility_work_authorization:'Work authorization details, including dates or restrictions',
+  eligibility_sponsorship:'Additional sponsorship details, if any'
 };
 
 function App() {
@@ -65,7 +77,9 @@ function App() {
     search.sources=[];
     search.firecrawlSetup=firecrawlSetup;
     search.internationalStudentMode=internationalMode;
-    search.targetWorkCountry=internationalMode ? value('targetWorkCountry') : '';
+    search.targetWorkCountry=internationalMode ? 'United States' : '';
+    search.studentWorkPath=internationalMode ? value('studentWorkPath') : 'unknown';
+    search.workAuthorizationToday=internationalMode ? value('workAuthorizationToday') : 'unknown';
     search.sponsorshipNeed=internationalMode ? need : 'unknown';
     const eligibility:any=values('eligibility');
     eligibility.languages=list(eligibility.languages);
@@ -86,7 +100,7 @@ function App() {
   function renderField(section:string, field:(string|boolean)[]) {
     const key=String(field[0]), label=String(field[1]), required=!!field[2], type=String(field[3]||'text');
     const id=section+'_'+key;
-    return <div key={key} className="space-y-1"><Label htmlFor={id}>{label}{required?' *':''}</Label>
+    return <div key={key} className="space-y-1"><Label htmlFor={id}>{(internationalMode && detailLabels[id]) || label}{required?' *':''}</Label>
       <Input id={id} name={id} required={!!required} type={type||'text'} min={type==='number'?0:undefined} defaultValue={base[key]||''}/></div>;
   }
   function summaryValue(id:string) {
@@ -112,11 +126,19 @@ function App() {
             <p className="mb-4">{({identity:'Your confirmed details are filled in. Add missing information you want to reuse. A city on a résumé may differ from a permanent address.',search:'Which roles should the assistant look for? Separate firm limits from preferences. Leave an undecided answer blank.',eligibility:'Fill what applies to your search. You can leave a question open and return later.',demographics:'You can skip every field here. Saving answers privately and sharing them with employers are separate choices.'})[section]}</p>
             {section==='search' && <div className="mb-6 flex flex-col gap-3">
               <div className="flex items-center gap-2"><Checkbox id="internationalStudentMode" checked={internationalMode} onCheckedChange={v=>{setInternationalMode(v===true);setNeed('unknown');}}/>
-                <Label htmlFor="internationalStudentMode">Check employer postings for work authorization and sponsorship</Label></div>
+                <Label htmlFor="internationalStudentMode">I’m an international student on a visa seeking US jobs</Label></div>
               {internationalMode && <>
-                <div><Label htmlFor="targetWorkCountry">Which country do you plan to work in?</Label>
-                  <Input id="targetWorkCountry" name="targetWorkCountry" onChange={()=>setNeed('unknown')}/></div>
-                <fieldset className="flex flex-col gap-2"><legend className="mb-2 font-medium">What sponsorship do you need in that country?</legend>
+                <p className="text-sm">Search United States postings. Your plans help choose listings. Your assistant will confirm any work restrictions for a specific role before filling a form.</p>
+                {([
+                  ['studentWorkPath','Which work pathway is relevant to your search?',studentPaths],
+                  ['workAuthorizationToday','Are you authorized to work in the United States today?',currentAuthorization]
+                ] as const).map(([id,label,options])=><div key={id} className="flex flex-col gap-1">
+                  <Label htmlFor={id}>{label}</Label>
+                  <select id={id} name={id} defaultValue="unknown" className="rounded-md border bg-background px-3 py-2">
+                    {Object.entries(options).map(([key,text])=><option key={key} value={key}>{text}</option>)}
+                  </select>
+                </div>)}
+                <fieldset className="flex flex-col gap-2"><legend className="mb-2 font-medium">When do you need employer sponsorship for US work?</legend>
                   {Object.entries(sponsorshipOptions).map(([key,label])=><label key={key} className="flex items-baseline gap-2">
                     <input type="radio" name="sponsorshipNeed" value={key} checked={key===need} onChange={()=>setNeed(key)}/>{label}</label>)}
                 </fieldset>
@@ -154,8 +176,10 @@ function App() {
              {String(id).endsWith('_base') && summaryValue(String(id))!=='Left open' && ' '+summaryValue('search_currency')+' / '+summaryValue('search_pay_period')}</dd></div>
              <Button type="button" variant="ghost" aria-label={'Edit '+label} onClick={()=>go(Number(target))}>Edit</Button></div>)}</dl>}
           {step===7 && internationalMode && <div>
-            <p><strong>Work authorization search</strong></p>
-            <p>Target country: {summaryValue('targetWorkCountry')}</p>
+            <p><strong>US international student job search</strong></p>
+            <p>Target country: United States</p>
+            <p>Work pathway: {studentPaths[summaryValue('studentWorkPath')]}</p>
+            <p>Authorized today: {currentAuthorization[summaryValue('workAuthorizationToday')]}</p>
             <p>{sponsorshipOptions[need]}</p>
             <Button type="button" variant="ghost" onClick={()=>go(2)}>Edit work authorization search</Button>
           </div>}

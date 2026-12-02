@@ -27,7 +27,9 @@ class EditionTests(unittest.TestCase):
                     self.assertIn(starter, bundle.read('START HERE.txt').decode())
                     source_starter = 'editions/LOCAL_STARTER.txt' if tier == 'local' else starter
                     self.assertEqual(bundle.read(starter), (ROOT/source_starter).read_bytes())
-                    self.assertIn(b'internationalStudentMode', bundle.read(starter))
+                    for instruction in (b'internationalStudentMode', b'US jobs', b'CPT, OPT, STEM OPT',
+                                        b'workAuthorizationToday', b'sponsorshipNeed'):
+                        self.assertIn(instruction, bundle.read(starter))
                     for instruction in (b'STUDENTEDU', b'10,000', b'https://docs.firecrawl.dev/mcp-server',
                                         b'public employer posting', b'firecrawlSetup'):
                         self.assertIn(instruction, bundle.read(starter))

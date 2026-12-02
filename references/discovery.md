@@ -19,7 +19,7 @@ Reserve exact requisitions even if the URL changes. Company aliases and external
 
 ## Optional work authorization search
 
-Use this check only when the candidate enabled internationalStudentMode in profile.search. Start with employers hiring in targetWorkCountry and search for the actual role and sponsorship timing. For a candidate needing support, a university international careers board or sponsor directory can supply leads. Also search ordinary postings so silence on sponsorship does not hide a role. For someone who confirms they can work without employer sponsorship, include roles that decline to sponsor. Verify the work location for remote roles. A sponsor directory, company policy, school affiliation or visa free travel cannot establish that a particular opening fits.
+For newly enabled internationalStudentMode, search US employers and US locations, including the actual eligible states for remote roles. Use the student’s chosen pathway (CPT, OPT, STEM OPT or other) and preferred role and dates to find relevant postings. Also check ordinary employer postings and the university careers board. Silence on a pathway or sponsorship leaves a lead open for review. Search older confirmed profiles in their saved targetWorkCountry. Compare the role’s stated conditions with the applicant’s confirmed restrictions. A pathway alone cannot establish authorization today or a need for sponsorship later.
 
 For each discovery, open the employer’s current role page or its linked ATS posting. Record the relevant wording, its official URL and the country it applies to. Use the same country name as the candidate after verifying the jurisdiction. Classify each time period separately. Mark a period available or unavailable only when the wording explicitly covers it for this role and the candidate meets any stated conditions. Otherwise use unknown. “Must be authorized to start” by itself says nothing about future support. A screening question, relocation benefit or “may sponsor” is inconclusive. If access or verification fails, send null or omit the evidence in this discovery.
 
@@ -30,8 +30,8 @@ For example, a fictional job at https://example.test/jobs/operations might inclu
   "workAuthorizationEvidence": {
     "officialPostingVerified": true,
     "postingUrl": "https://example.test/jobs/operations",
-    "country": "Exampleland",
-    "quote": "For this Exampleland role we cannot sponsor at hire. We offer sponsorship after hire for employees who need it later.",
+    "country": "United States",
+    "quote": "For this US role we cannot sponsor at hire. We offer sponsorship after hire for employees who need it later.",
     "now": "unavailable",
     "future": "available"
   }

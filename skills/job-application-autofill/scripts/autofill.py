@@ -38,6 +38,8 @@ def source_value(rule, sources):
         raise ValueError("Credential sources are forbidden")
     source = sources[ref["name"]]
     value = pointer(source, ref["pointer"])
+    if ref["pointer"] in ("/search/studentWorkPath", "/search/workAuthorizationToday", "/search/internationalStudentMode"):
+        raise ValueError("Search context only; confirm the answer for this role, country and time period")
     if ref["pointer"] == "/search/sponsorshipNeed":
         search = source["search"]
         country = search.get("targetWorkCountry")
@@ -107,7 +109,7 @@ def plan(manifest, config, sources, today=None):
             item.update(action="skip", reason="Not an editable visible control")
             result.append(item)
             continue
-        matches = [r for r in config["rules"] if r.get("confirmed") and
+        matches = [r for r in config["rules"] if r.get("confirmed") is True and
                    norm(field["label"]) in {norm(a) for a in r["aliases"]} and
                    in_scope(r, context, field)]
         # A specific employer/group binding overrides a general alias. Equally
@@ -228,7 +230,7 @@ def learn_alias(request, config, sources):
     field, rule = fields[0], matches[0]
     if field.get("kind") not in {"text", "select"} or field.get("visible") is False:
         raise ValueError("Only observed routine field wording can be learned")
-    if not rule.get("confirmed") or not in_scope(rule, manifest["context"], field):
+    if rule.get("confirmed") is not True or not in_scope(rule, manifest["context"], field):
         raise ValueError("Existing rule is not confirmed for this context")
     if rule.get("expires_on", "9999-12-31") < date.today().isoformat():
         raise ValueError("Existing answer has expired")

@@ -82,7 +82,7 @@ If you want interview notes and a calendar in Obsidian, follow the [optional set
 
 The assistant will confirm your name, contact links, education, experience, work authorization, location, start date and role preferences. Unknown answers stay unknown. Optional demographic information is collected only if you choose to save it. Passwords belong in your password manager.
 
-In **Job preferences**, you can turn on the work authorization check and choose where you want to work. Select when you need employer sponsorship, including if you need none. You can leave either answer open. The assistant will keep postings with unclear terms for review.
+In **Job preferences**, choose **I’m an international student on a visa seeking US jobs** to search United States postings. Select the pathway relevant to you: CPT, OPT, STEM OPT, other or unsure. Answer separately about US work authorization today and when you need employer sponsorship. You can leave either open. Your assistant keeps unclear postings for review and checks role restrictions with you before reusing an answer.
 
 Start with a draft application so you can inspect the resume and answers. Enable automatic submission only if you want it. Unfamiliar personal questions, account security steps and missing facts still need your input. Completed forms count as drafts until there is submission evidence.
 

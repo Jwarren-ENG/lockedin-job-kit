@@ -64,7 +64,7 @@ def package(destination):
             f'Open [{guide}]({guide}) for setup. Copy [{starter}]({starter}) into a new private chat. '
             'Your first step is to share and review your résumé. Next, answer only the missing details.\n\n'
             'For the offline form, open [browser setup](assets/setup.html). Job preferences includes the optional '
-            'work authorization check. Bring your reviewed setup to the same chat.\n\n'
+            'US job search for international students on visas. Bring your reviewed setup to the same chat.\n\n'
             'Open the [workload planner](docs/index.html) to estimate daily and weekly effort offline.\n\n'
             'The other guides are included for offline reading. Desktop tools referenced in the Advanced guide '
             'are in the [current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip).\n'

@@ -126,19 +126,32 @@ def import_profile(w, source, evidence):
         raise ValueError('Invalid work authorization search preferences')
     search.update(internationalStudentMode=mode, targetWorkCountry=country.strip() if mode else '',
                   sponsorshipNeed=need if mode else 'unknown')
+    # Older setups can target other countries. Only the new US interview supplies these fields.
+    for key, options in [('studentWorkPath', ('unknown', 'cpt', 'opt', 'stem_opt', 'other')),
+                         ('workAuthorizationToday', ('unknown', 'yes', 'no', 'conditional'))]:
+        if key in search:
+            if search[key] not in options:
+                raise ValueError('Invalid US student search answer: '+key)
+            if search[key] != 'unknown' and (not mode or country.strip().casefold() not in ('us', 'usa', 'united states')):
+                raise ValueError('US student answers require an enabled US search')
     zone = search.get('timezone') or 'UTC'
     try:
         ZoneInfo(zone)
     except (ValueError, ZoneInfoNotFoundError) as exc:
         raise ValueError('Choose a time zone such as America/New_York') from exc
-    paused = read(Path(w)/'permissions.json').get('paused', False)
-    permissions = {'version':1,'revision':now(),'paused':paused,'max_submissions_per_day':limit,'grants':grants,'evidence':evidence}
-    # Import is a user review step, never inferred from a resume or webpage.
-    p['confirmed_at'] = now()
-    write(Path(w)/'profile.json',p)
-    write(Path(w)/'permissions.json',permissions)
-    write(Path(w)/'demographics.json',dem if grants['save_demographics'] else {})
-    with connect(w) as db: event(db,'profile_import',{'permissions_revision':permissions['revision'],'evidence':evidence})
+    with connect(w) as db:
+        db.execute('BEGIN IMMEDIATE')
+        current = read(Path(w)/'profile.json')
+        if current.get('confirmed_at') and p.get('confirmed_at') != current['confirmed_at']:
+            raise ValueError('Existing confirmed profile: merge reviewed changes into the current profile before import')
+        paused = read(Path(w)/'permissions.json').get('paused', False)
+        permissions = {'version':1,'revision':now(),'paused':paused,'max_submissions_per_day':limit,'grants':grants,'evidence':evidence}
+        # Import is a user review step, never inferred from a resume or webpage.
+        p['confirmed_at'] = now()
+        write(Path(w)/'profile.json',p)
+        write(Path(w)/'permissions.json',permissions)
+        write(Path(w)/'demographics.json',dem if grants['save_demographics'] else {})
+        event(db,'profile_import',{'permissions_revision':permissions['revision'],'evidence':evidence})
     return {'status':'profile_saved','permission_revision':permissions['revision']}
 
 def sponsorship_fit(profile, job):

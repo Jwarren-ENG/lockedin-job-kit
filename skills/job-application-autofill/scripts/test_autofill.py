@@ -74,6 +74,29 @@ class AutofillTests(unittest.TestCase):
         rule['scope'] = {}
         self.assertEqual(self.output()['action'], 'unresolved')
 
+    def test_student_search_answers_cannot_fill_work_authorization(self):
+        question = 'Are you authorized to work for this employer today?'
+        self.manifest['fields'][0].update(label=question, kind='select', options=['Yes', 'No'])
+        search = {'studentWorkPath':'cpt', 'workAuthorizationToday':'unknown', 'internationalStudentMode':True}
+        self.sources['profile'].update(confirmed_at='reviewed', search=search)
+        for key in search:
+            rule = {'confirmed':True, 'id':'work', 'aliases':[question], 'scope':{'country':'US'},
+                    'source':{'name':'profile', 'pointer':'/search/'+key},
+                    'value_map':{'unknown':'No', 'cpt':'Yes', 'true':'Yes'}}
+            self.config['rules'] = [rule]
+            with self.subTest(key=key):
+                self.assertEqual(self.output()['action'], 'unresolved')
+        self.sources['profile']['confirmed_answers'] = {'this_role_today':'Yes'}
+        rule.update(source={'name':'profile', 'pointer':'/confirmed_answers/this_role_today'},
+                    scope={'country':'US', 'company':'Example'}, value_map={'Yes':'Yes'})
+        self.assertEqual(self.output()['action'], 'select')
+        for flag in (False, 'false', None):
+            rule['confirmed'] = flag
+            self.assertEqual(self.output()['action'], 'unresolved')
+        rule['confirmed'] = True
+        self.manifest['context']['company'] = 'Other employer'
+        self.assertEqual(self.output()['action'], 'unresolved')
+
     def test_employer_override_wins(self):
         scoped = copy.deepcopy(self.config["rules"][0])
         scoped.update(id="company-email", scope={"company": "Example"})
