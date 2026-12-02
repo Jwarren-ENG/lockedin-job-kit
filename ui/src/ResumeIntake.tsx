@@ -24,7 +24,7 @@ const groups: Record<string, Field> = {
 const shortFields: Field[] = ['name','application_email','phone','linkedin','github','portfolio'];
 
 // Keep source wording. The user corrects every proposed field before it becomes profile data.
-function readResume(source: string): ResumeFacts {
+export function readResume(source: string): ResumeFacts {
   const facts = Object.fromEntries(Object.keys(labels).map(key=>[key,''])) as ResumeFacts;
   const lines = source.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   const first = lines[0] || '';
@@ -91,7 +91,8 @@ export function ResumeIntake({onConfirm}:{onConfirm:(facts:ResumeFacts)=>void}) 
         try { const contents=await file.text(); setSource(contents); setError(''); }
         catch { setError('This file could not be read. Paste the text instead.'); }
       }}/>
-      <Button onClick={review}>Review résumé facts</Button>
+      <div className="flex flex-wrap gap-2"><Button onClick={review}>Review résumé facts</Button>
+        <Button variant="outline" onClick={()=>onConfirm(readResume(''))}>Enter details without a résumé</Button></div>
       <p role="alert">{error}</p>
       <p className="text-sm text-muted-foreground">This page works offline. Your answers stay in this tab until you download them.</p>
     </>}

@@ -18,7 +18,10 @@ PERMISSIONS = ('save_profile','save_demographics','auto_submit','read_email','da
                'create_accounts','recruitment_privacy','talent_pool','partner_sharing','ai_notes',
                'answer_demographics')
 LEGACY_PERMISSIONS = PERMISSIONS
-PERMISSIONS = LEGACY_PERMISSIONS + ('use_computer', 'share_address', 'obsidian_export', 'read_chat_history')
+PROFILE_PERMISSIONS = LEGACY_PERMISSIONS + ('use_computer', 'share_address', 'obsidian_export', 'read_chat_history')
+DEMOGRAPHIC_FIELDS = ('race_ethnicity', 'gender', 'veteran_status', 'disability_status', 'sexual_orientation', 'transgender_status')
+DISCLOSURE_FIELDS = {'disclose_' + field: field for field in DEMOGRAPHIC_FIELDS}
+PERMISSIONS = PROFILE_PERMISSIONS + tuple(DISCLOSURE_FIELDS)
 STATES = ('Discovered','Shortlisted','Preparing','Ready','Submitting','Submitted',
           'Submission uncertain','Interview','Assessment','Rejected','Offer','Withdrawn','Closed')
 TERMINAL = ('Submitted','Interview','Assessment','Rejected','Offer','Withdrawn')
@@ -100,11 +103,23 @@ def init(workspace):
     export(w)
     return {'workspace':str(w),'status':'onboarding_required'}
 
+def export_setup(w):
+    """Create an editable snapshot in the private workspace, outside tracker exports."""
+    with connect(w) as db:
+        db.execute('BEGIN IMMEDIATE')
+        permissions = read(w/'permissions.json')
+        if not permissions['grants'].get('save_profile'):
+            raise ValueError('Profile reuse is off')
+        demographics = read(w/'demographics.json') if permissions['grants'].get('save_demographics') else {}
+        dest = w/'job-search-setup.private.json'
+        write(dest, {'profile': read(w/'profile.json'), 'permissions': permissions, 'demographics': demographics})
+    return {'file': str(dest)}
+
 def import_profile(w, source, evidence):
     bundle = read(source)
     p = bundle['profile']
     grants = bundle['permissions']['grants']
-    if set(grants) == set(LEGACY_PERMISSIONS):
+    if set(grants) in (set(LEGACY_PERMISSIONS), set(PROFILE_PERMISSIONS)):
         grants = {key: grants.get(key, False) for key in PERMISSIONS}
     if set(grants) != set(PERMISSIONS) or any(type(v) is not bool for v in grants.values()):
         raise ValueError('Permission keys must exactly match supported booleans')
@@ -117,7 +132,11 @@ def import_profile(w, source, evidence):
     limit = bundle['permissions'].get('max_submissions_per_day',3)
     if type(limit) is not int or not 1 <= limit <= 50: raise ValueError('Daily limit must be 1–50')
     dem = bundle.get('demographics',{})
+    if not isinstance(dem, dict): raise ValueError('Expected a private demographic answer record')
     if dem and not grants['save_demographics']: raise ValueError('Demographic storage was not authorized')
+    for grant, field in DISCLOSURE_FIELDS.items():
+        if grants[grant] and (not grants['save_demographics'] or not isinstance(dem.get(field), str) or not dem[field].strip()):
+            raise ValueError('Disclosure requires a saved optional answer: '+field)
     search = p.setdefault('search', {})
     mode = search.get('internationalStudentMode', False)
     country = search.get('targetWorkCountry', '')
@@ -144,7 +163,11 @@ def import_profile(w, source, evidence):
         current = read(Path(w)/'profile.json')
         if current.get('confirmed_at') and p.get('confirmed_at') != current['confirmed_at']:
             raise ValueError('Existing confirmed profile: merge reviewed changes into the current profile before import')
-        paused = read(Path(w)/'permissions.json').get('paused', False)
+        current_permissions = read(Path(w)/'permissions.json')
+        revision = bundle['permissions'].get('revision')
+        if revision is not None and revision != current_permissions['revision']:
+            raise ValueError('Permissions changed since export; open a current private setup export')
+        paused = current_permissions.get('paused', False)
         permissions = {'version':1,'revision':now(),'paused':paused,'max_submissions_per_day':limit,'grants':grants,'evidence':evidence}
         # Import is a user review step, never inferred from a resume or webpage.
         p['confirmed_at'] = now()
@@ -227,15 +250,35 @@ def update_permissions(w, source, evidence):
     if set(updates)-set(PERMISSIONS) or any(type(v) is not bool for v in updates.values()): raise ValueError('Invalid grant update')
     if 'paused' in changes and type(changes['paused']) is not bool: raise ValueError('paused must be boolean')
     if 'max_submissions_per_day' in changes and (type(changes['max_submissions_per_day']) is not int or not 1<=changes['max_submissions_per_day']<=50): raise ValueError('Daily limit must be 1–50')
-    if updates.get('read_chat_history'):
-        profile = read(Path(w)/'profile.json')
-        if not str(profile.get('scope_notes', {}).get('history') or '').strip():
-            raise ValueError('Name the specific conversations authorized for this setup')
-    p=read(Path(w)/'permissions.json');p['grants'].update(updates)
-    for field in ('paused','max_submissions_per_day'):
-        if field in changes:p[field]=changes[field]
-    p.update(revision=now(),evidence=evidence);write(Path(w)/'permissions.json',p)
-    with connect(w) as db:event(db,'permissions_changed',{'changes':changes,'evidence':evidence,'revision':p['revision']})
+    with connect(w) as db:
+        db.execute('BEGIN IMMEDIATE')
+        if updates.get('read_chat_history'):
+            profile = read(Path(w)/'profile.json')
+            if not str(profile.get('scope_notes', {}).get('history') or '').strip():
+                raise ValueError('Name the specific conversations authorized for this setup')
+        p = read(Path(w)/'permissions.json')
+        if set(p['grants']) in (set(LEGACY_PERMISSIONS), set(PROFILE_PERMISSIONS)):
+            p['grants'] = {key:p['grants'].get(key, False) for key in PERMISSIONS}
+        scoped_updates = set(updates).intersection(DISCLOSURE_FIELDS)
+        if scoped_updates:
+            answers = read(Path(w)/'demographics.json')
+            # Switching a legacy all-answers grant to individual choices must honor revocations.
+            if p['grants'].get('answer_demographics'):
+                for grant, field in DISCLOSURE_FIELDS.items():
+                    p['grants'][grant] = bool(answers.get(field))
+                p['grants']['answer_demographics'] = False
+            if updates.get('answer_demographics'):
+                raise ValueError('Choose individual disclosures or the legacy all-answers grant')
+            saving = updates.get('save_demographics', p['grants'].get('save_demographics'))
+            for grant in scoped_updates:
+                if updates[grant] and (not saving or not answers.get(DISCLOSURE_FIELDS[grant])):
+                    raise ValueError('Disclosure requires a saved optional answer: '+DISCLOSURE_FIELDS[grant])
+        p['grants'].update(updates)
+        for field in ('paused','max_submissions_per_day'):
+            if field in changes:p[field]=changes[field]
+        p.update(revision=now(),evidence=evidence)
+        write(Path(w)/'permissions.json',p)
+        event(db,'permissions_changed',{'changes':changes,'evidence':evidence,'revision':p['revision']})
     return {'revision':p['revision'],'changed':changes,'note':'Also update the native scheduler if cadence permission changed. Existing employer disclosures cannot be undone.'}
 
 def gate(w, j, p, permission, review):
@@ -265,7 +308,13 @@ def gate(w, j, p, permission, review):
     if review.get('permission_revision')!=permission['revision']: reasons.append('Permissions changed; repeat review')
     if review.get('unknown_answers'): reasons.append('Required answers remain unknown')
     for category in review.get('consents_needed',[]):
-        if category not in PERMISSIONS or not permission['grants'].get(category): reasons.append('Consent not granted: '+str(category))
+        if category not in PERMISSIONS or not permission['grants'].get(category):
+            reasons.append('Consent not granted: '+str(category))
+        elif category == 'answer_demographics' or category in DISCLOSURE_FIELDS:
+            if not permission['grants'].get('save_demographics'):
+                reasons.append('Optional answer storage is off')
+            elif category in DISCLOSURE_FIELDS and not read(Path(w)/'demographics.json').get(DISCLOSURE_FIELDS[category]):
+                reasons.append('Missing confirmed optional answer: '+DISCLOSURE_FIELDS[category])
     resume = (Path(w)/str(j.get('resume',''))).resolve()
     if not resume.is_relative_to(Path(w).resolve()): reasons.append('Resume must be inside the private workspace')
     elif not resume.is_file() or resume.suffix.lower()!='.pdf': reasons.append('Role-specific PDF missing')
@@ -341,18 +390,23 @@ def main():
     p=sub.add_parser('permissions');p.add_argument('file');p.add_argument('--evidence',required=True)
     p=sub.add_parser('reserve');p.add_argument('id');p.add_argument('review')
     p=sub.add_parser('status');p.add_argument('id');p.add_argument('status',choices=STATES);p.add_argument('--evidence',required=True);p.add_argument('--event-key');p.add_argument('--next-action')
+    sub.add_parser('export-setup')
     sub.add_parser('export')
     sub.add_parser('pause')
     args=ap.parse_args();w=Path(args.workspace).expanduser().resolve()
     if args.command!='init' and not (w/'profile.json').exists(): raise ValueError('Initialize a private workspace first')
     if args.command=='init': result=init(w)
     elif args.command=='import-profile': result=import_profile(w,args.file,args.evidence)
+    elif args.command=='export-setup': result=export_setup(w)
     elif args.command=='add-job': result=upsert(w,args.file)
     elif args.command=='permissions': result=update_permissions(w,args.file,args.evidence)
     elif args.command=='reserve': result=reserve(w,args.id,args.review)
     elif args.command=='status': result=transition(w,args.id,args.status,args.evidence,args.event_key,args.next_action)
     elif args.command=='pause':
-        p=read(w/'permissions.json');p['paused']=True;p['revision']=now();write(w/'permissions.json',p);result={'paused':True}
+        with connect(w) as db:
+            db.execute('BEGIN IMMEDIATE')
+            p=read(w/'permissions.json');p['paused']=True;p['revision']=now();write(w/'permissions.json',p)
+        result={'paused':True}
     else: result=export(w)
     print(json.dumps(result,indent=2))
     if result.get('allowed') is False: sys.exit(2)

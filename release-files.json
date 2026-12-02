@@ -74,6 +74,7 @@
     "docs/index.html",
     "tests/test-usage-planner.mjs",
     "docs/.nojekyll",
-    "downloads/job-search-kit.zip"
+    "downloads/job-search-kit.zip",
+    "ui/src/HostSetup.tsx"
   ]
 }

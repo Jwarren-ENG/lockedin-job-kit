@@ -20,6 +20,8 @@
     "clearance_eligibility": "",
     "graduation": "",
     "earliest_start": "",
+    "latest_end": "",
+    "date_flexibility": "",
     "internship_hours": "",
     "travel": "",
     "relocation": "",
@@ -57,6 +59,7 @@
     "confirmed": false
   },
   "scope_notes": {
+    "mail": "",
     "computer": "",
     "address": "",
     "history": ""

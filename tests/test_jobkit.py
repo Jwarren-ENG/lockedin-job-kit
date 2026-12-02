@@ -41,6 +41,53 @@ class Workflow(unittest.TestCase):
         self.assertFalse(any(state['grants'][k] for k in ('use_computer','share_address','obsidian_export','read_chat_history')))
         self.assertEqual(kit.read(self.w/'sources.json'),[])
 
+    def test_private_export_uses_current_permissions_and_rejects_stale_import(self):
+        with self.assertRaisesRegex(ValueError, 'reuse is off'):
+            kit.export_setup(self.w)
+        kit.import_profile(self.w, self.profile(True), 'Reviewed setup')
+        exported = Path(kit.export_setup(self.w)['file'])
+        self.assertEqual(exported.parent, self.w)
+        before = kit.read(self.w/'profile.json')
+        kit.update_permissions(self.w, self.source('revoke.json', {'grants':{'auto_submit':False}}), 'Revoked submission')
+        with self.assertRaisesRegex(ValueError, 'Permissions changed'):
+            kit.import_profile(self.w, exported, 'Reviewed an earlier export')
+        self.assertEqual(kit.read(self.w/'profile.json'), before)
+        self.assertFalse(kit.read(self.w/'permissions.json')['grants']['auto_submit'])
+
+    def test_saved_optional_answers_have_independent_disclosure_grants(self):
+        path = self.profile(auto=True, dem={'gender':'Fictional value', 'veteran_status':'Decline'})
+        bundle = kit.read(path)
+        grants = bundle['permissions']['grants']
+        grants.update(save_demographics=True, disclose_gender=True, disclose_race_ethnicity=True)
+        kit.write(path, bundle)
+        with self.assertRaisesRegex(ValueError, 'race_ethnicity'):
+            kit.import_profile(self.w, path, 'Reviewed')
+        grants['disclose_race_ethnicity'] = False
+        kit.write(path, bundle)
+        kit.import_profile(self.w, path, 'Reviewed only gender disclosure')
+        jid = self.job()
+        review = self.review(jid)
+        form = kit.read(review)
+        for category in ['answer_demographics','disclose_veteran_status','disclose_gender']:
+            form['consents_needed'] = [category]
+            kit.write(review, form)
+            self.assertEqual(kit.reserve(self.w, jid, review)['allowed'], category=='disclose_gender')
+
+    def test_previous_permission_format_can_narrow_disclosure(self):
+        path = self.profile(dem={'gender':'Fictional value','veteran_status':'Decline'})
+        bundle = kit.read(path)
+        grants = {k:bundle['permissions']['grants'][k] for k in kit.PROFILE_PERMISSIONS}
+        grants.update(answer_demographics=True, save_demographics=True)
+        bundle['permissions']['grants'] = grants
+        kit.write(path, bundle)
+        kit.import_profile(self.w, path, 'Previous setup')
+        kit.update_permissions(self.w, self.source('revoke.json',{'grants':{'disclose_gender':False}}), 'Limit sharing')
+        current = kit.read(self.w/'permissions.json')['grants']
+        self.assertFalse(current['answer_demographics'])
+        self.assertFalse(current['disclose_gender'])
+        self.assertTrue(current['disclose_veteran_status'])
+        self.assertFalse(current['disclose_race_ethnicity'])
+
     def test_work_search_import(self):
         path = self.profile()
         bundle = kit.read(path)
