@@ -27,6 +27,9 @@
     "notice_period": ""
   },
   "search": {
+    "internationalStudentMode": false,
+    "targetWorkCountry": "",
+    "sponsorshipNeed": "unknown",
     "roles": [],
     "locations": [],
     "work_modes": [],

@@ -14,12 +14,20 @@ const list = (s:string)=>s.split(',').map(item=>item.trim()).filter(Boolean);
 const paragraphs = (s:string)=>s.trim() ? [s.trim()] : [];
 const headingStyle = 'text-2xl font-semibold';
 const historyKey = 'read_chat_history';
+const sponsorshipOptions: Record<string, string> = {
+  unknown: 'I’m unsure or want to leave this open',
+  none: 'I need no employer sponsorship now or in the future',
+  now: 'I need employer sponsorship to start work',
+  future: 'I can start without sponsorship and will need it later'
+};
 
 function App() {
   const [facts,setFacts] = useState<ResumeFacts|null>(null);
   const [step,setStep] = useState(0);
   const [history,setHistory] = useState('skip');
   const [grants,setGrants] = useState<Record<string,boolean>>({});
+  const [internationalMode,setInternationalMode] = useState(false);
+  const [need,setNeed] = useState('unknown');
   const [confirmed,setConfirmed] = useState(false);
   const [message,setMessage] = useState('');
   const form = useRef<HTMLFormElement>(null);
@@ -54,6 +62,9 @@ function App() {
     for(const key of ['roles','locations','work_modes','employment_types','seniority','excluded_companies']) search[key]=list(search[key]);
     for(const key of ['minimum_base','preferred_base']) search[key]=search[key]===''?null:Number(search[key]);
     search.sources=[];
+    search.internationalStudentMode=internationalMode;
+    search.targetWorkCountry=internationalMode ? value('targetWorkCountry') : '';
+    search.sponsorshipNeed=internationalMode ? need : 'unknown';
     const eligibility:any=values('eligibility');
     eligibility.languages=list(eligibility.languages);
     const profile={version:1,confirmed_at:null,identity:values('identity'),eligibility,search,
@@ -97,6 +108,18 @@ function App() {
         {Object.entries(sections).map(([section,index])=>
           <section data-step={index} hidden={step!==index} key={section}>
             <p className="mb-4">{({identity:'Your confirmed details are filled in. Add missing information you want to reuse. A city on a résumé may differ from a permanent address.',search:'Which roles should the assistant look for? Separate firm limits from preferences. Leave an undecided answer blank.',eligibility:'Fill what applies to your search. You can leave a question open and return later.',demographics:'You can skip every field here. Saving answers privately and sharing them with employers are separate choices.'})[section]}</p>
+            {section==='search' && <div className="mb-6 flex flex-col gap-3">
+              <div className="flex items-center gap-2"><Checkbox id="internationalStudentMode" checked={internationalMode} onCheckedChange={v=>{setInternationalMode(v===true);setNeed('unknown');}}/>
+                <Label htmlFor="internationalStudentMode">Check employer postings for work authorization and sponsorship</Label></div>
+              {internationalMode && <>
+                <div><Label htmlFor="targetWorkCountry">Which country do you plan to work in?</Label>
+                  <Input id="targetWorkCountry" name="targetWorkCountry" onChange={()=>setNeed('unknown')}/></div>
+                <fieldset className="flex flex-col gap-2"><legend className="mb-2 font-medium">What sponsorship do you need in that country?</legend>
+                  {Object.entries(sponsorshipOptions).map(([key,label])=><label key={key} className="flex items-baseline gap-2">
+                    <input type="radio" name="sponsorshipNeed" value={key} checked={key===need} onChange={()=>setNeed(key)}/>{label}</label>)}
+                </fieldset>
+              </>}
+            </div>}
             <div className="grid gap-4 sm:grid-cols-2">{spec[section].filter(([key])=>!facts[key]).map(field=>renderField(section,field))}</div>
             {spec[section].some(([key])=>facts[key]) && <details className="mt-5"><summary className="cursor-pointer font-medium">Review details already filled from my résumé</summary>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">{spec[section].filter(([key])=>facts[key]).map(field=>renderField(section,field))}</div></details>}
@@ -118,13 +141,19 @@ function App() {
           ].map(([label,id,target])=><div key={id} className="flex items-center justify-between gap-3 py-2"><div><dt className="text-sm text-muted-foreground">{label}</dt><dd>{summaryValue(String(id))}
              {String(id).endsWith('_base') && summaryValue(String(id))!=='Left open' && ' '+summaryValue('search_currency')+' / '+summaryValue('search_pay_period')}</dd></div>
              <Button type="button" variant="ghost" aria-label={'Edit '+label} onClick={()=>go(Number(target))}>Edit</Button></div>)}</dl>}
+          {step===7 && internationalMode && <div>
+            <p><strong>Work authorization search</strong></p>
+            <p>Target country: {summaryValue('targetWorkCountry')}</p>
+            <p>{sponsorshipOptions[need]}</p>
+            <Button type="button" variant="ghost" onClick={()=>go(2)}>Edit work authorization search</Button>
+          </div>}
           <ul className="list-disc pl-6"><li>Past chats: {history==='skip'?'skipped':history==='excerpt'?'only excerpts you choose to paste':'only the named conversations for this setup'}</li>{choices.filter(([key])=>key!==historyKey && grants[key]).map(([key,label])=><li key={key}>{label}</li>)}</ul>
           <div className="flex gap-2"><Checkbox id="confirmed" checked={confirmed} onCheckedChange={v=>setConfirmed(v===true)}/><Label htmlFor="confirmed">I reviewed these answers and permissions.</Label></div>
         </section>
         <div className="flex flex-wrap gap-2">
           {step>0 && <Button variant="outline" type="button" onClick={()=>go(step-1)}>Back</Button>}
           <Button type="submit">{step===7?'Download my setup':'Continue'}</Button>
-          {step===7 && <Button type="button" variant="outline" onClick={()=>{setFacts(null);setGrants({});setHistory('skip');setConfirmed(false);setStep(0);setMessage('');}}>Clear form</Button>}
+          {step===7 && <Button type="button" variant="outline" onClick={()=>{setFacts(null);setInternationalMode(false);setGrants({});setHistory('skip');setConfirmed(false);setStep(0);setMessage('');}}>Clear form</Button>}
         </div>
         <p id="result" role="status" className="text-sm">{message}</p>
       </form>

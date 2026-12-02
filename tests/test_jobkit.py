@@ -41,6 +41,30 @@ class Workflow(unittest.TestCase):
         self.assertFalse(any(state['grants'][k] for k in ('use_computer','share_address','obsidian_export','read_chat_history')))
         self.assertEqual(kit.read(self.w/'sources.json'),[])
 
+    def test_work_search_import(self):
+        path = self.profile()
+        bundle = kit.read(path)
+        search = bundle['profile']['search']
+        for key in ('internationalStudentMode', 'targetWorkCountry', 'sponsorshipNeed'):
+            del search[key]
+        bundle['profile']['eligibility']['sponsorship'] = 'Legacy free text'
+        kit.write(path, bundle)
+        kit.import_profile(self.w, path, 'Reviewed legacy setup')
+        saved = kit.read(self.w/'profile.json')['search']
+        self.assertIs(saved['internationalStudentMode'], False)
+        self.assertEqual(saved['sponsorshipNeed'], 'unknown')
+        for mode, country, need in [('true', '', 'unknown'), (True, None, 'now'), (True, 'Exampleland', 'maybe')]:
+            with self.subTest(mode=mode, country=country, need=need):
+                search.update(internationalStudentMode=mode, targetWorkCountry=country, sponsorshipNeed=need)
+                kit.write(path, bundle)
+                with self.assertRaisesRegex(ValueError, 'search preferences'):
+                    kit.import_profile(self.w, path, 'Reviewed setup')
+                self.assertEqual(kit.read(self.w/'profile.json')['search'], saved)
+        search.update(internationalStudentMode=True, targetWorkCountry=' Exampleland ', sponsorshipNeed='future')
+        kit.write(path, bundle)
+        kit.import_profile(self.w, path, 'Confirmed after reviewing')
+        self.assertEqual(kit.read(self.w/'profile.json')['search']['targetWorkCountry'], 'Exampleland')
+
     def test_computer_permission_precedes_submission(self):
         kit.import_profile(self.w,self.profile(True),'user setup')
         kit.update_permissions(self.w,self.source('changes.json',{'grants':{'use_computer':False}}),'revoked')

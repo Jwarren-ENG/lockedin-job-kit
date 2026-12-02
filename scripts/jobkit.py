@@ -118,7 +118,15 @@ def import_profile(w, source, evidence):
     if type(limit) is not int or not 1 <= limit <= 50: raise ValueError('Daily limit must be 1–50')
     dem = bundle.get('demographics',{})
     if dem and not grants['save_demographics']: raise ValueError('Demographic storage was not authorized')
-    zone = p.get('search', {}).get('timezone') or 'UTC'
+    search = p.setdefault('search', {})
+    mode = search.get('internationalStudentMode', False)
+    country = search.get('targetWorkCountry', '')
+    need = search.get('sponsorshipNeed', 'unknown')
+    if type(mode) is not bool or not isinstance(country, str) or need not in ('unknown','none','now','future'):
+        raise ValueError('Invalid work authorization search preferences')
+    search.update(internationalStudentMode=mode, targetWorkCountry=country.strip() if mode else '',
+                  sponsorshipNeed=need if mode else 'unknown')
+    zone = search.get('timezone') or 'UTC'
     try:
         ZoneInfo(zone)
     except (ValueError, ZoneInfoNotFoundError) as exc:
