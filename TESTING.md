@@ -2,6 +2,16 @@
 
 The offline planner test also checks the November 25, 2026 model presets, editable token counts and rates, purchased credit units, unknown and zero prices, and electricity at measured watts and runtime. It opens the standalone HTML in Chrome with networking disabled. Run `BROWSER_CHANNEL=chrome node tests/test-usage-planner.mjs`.
 
+## Guided first run
+
+Run the release audit and package tests after changing a starter. Regenerate the public upload with `python3 scripts/package.py --refresh-skill`. The audit compares the full ZIP to the starter it was generated from. Build Lite, Advanced and Local with `python3 scripts/package.py dist`. The tests open each archive and check its instructions, native upload, internal links and checksums.
+
+Use a fictional applicant to walk through `assets/setup.html`. Try a new setup and a returning setup. Skip a connection, review the résumé, change an answer and test saving versus sharing a voluntary answer. The browser test runs with `BROWSER_CHANNEL=chrome node tests/test-setup.mjs`. It also follows the private download through import and checks the resulting disclosure choices.
+
+For the local chat route, paste the Local starter into a fresh model session. In a trial with qwen2.5:7b, the opening reply identified a chat-only load and asked which app was in use. When the fictional applicant chose offline work and manual connections, the next reply asked for the résumé or work history. Repeat this check when prompt wording changes; different hosts and models can give different replies.
+
+A release test uses sample records. Each applicant verifies their own hosted installation, mailbox identity, Firecrawl grant and browser access during setup.
+
 ## Version 0.5.0
 
 Run `BROWSER_CHANNEL=chrome node tests/test-usage-planner.mjs` for the offline workload planner. It exercises keyboard input, daily and weekly arithmetic, edition assumptions, allowance units and reset periods, empty and invalid inputs, mobile layout and network isolation. The edition tests check that each ZIP carries the same HTML as the standalone release asset.
