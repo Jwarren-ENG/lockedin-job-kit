@@ -1,9 +1,51 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+async function verifyDownloadedSearch(setupFile) {
+ const temp = await fs.mkdtemp(path.join(tmpdir(), 'jobkit-search-'));
+ try {
+  const workspace = path.join(temp, 'private');
+  const kit = fileURLToPath(new URL('../scripts/jobkit.py', import.meta.url));
+  const run = (...args) => JSON.parse(execFileSync('python3', [kit, '--workspace', workspace, ...args], {encoding:'utf8'}));
+  run('init');
+  run('import-profile', setupFile, '--evidence', 'Fictional candidate reviewed the offline form');
+  const job = {company:'Sample Employer', role:'Analyst', url:'https://example.test/job/analyst'};
+  const filename = path.join(temp, 'job.json');
+  const evidence = {officialPostingVerified:true, postingUrl:job.url, country:'Sampleland', now:'unavailable'};
+  for (const [quote, future, fit] of [
+   ['We cannot sponsor for this role now or in the future.', 'unavailable', 'conflict'],
+   ['We cannot sponsor at hire.', 'unknown', 'review'],
+   ['We cannot sponsor at hire. Future sponsorship is available.', 'available', 'compatible']
+  ]) {
+   await fs.writeFile(filename, JSON.stringify({...job, workAuthorizationEvidence:{...evidence, quote, future}}));
+   assert.equal(run('add-job', filename).workAuthorizationFit, fit);
+  }
+
+  const question = 'Do you need employer sponsorship now or in the future?';
+  const manifest = {context:{country:'Sampleland'}, fields:[{id:'sponsor', label:question,
+   kind:'select', options:['Yes','No'], value_state:'empty', required:true}]};
+  const config = {sources:{profile:'private/profile.json'}, rules:[{id:'combined', confirmed:true,
+   aliases:[question], scope:{country:'Sampleland'}, sponsorshipPeriod:'nowOrFuture',
+   source:{name:'profile',pointer:'/search/sponsorshipNeed'}, value_map:{none:'No',now:'Yes',future:'Yes'}}]};
+  const configFile = path.join(temp, 'rules.json'), input = path.join(temp, 'form.json'), output = path.join(temp, 'plan.json');
+  await fs.writeFile(configFile, JSON.stringify(config));
+  await fs.writeFile(input, JSON.stringify(manifest));
+  const planner = fileURLToPath(new URL('../skills/job-application-autofill/scripts/autofill.py', import.meta.url));
+  execFileSync('python3', [planner, 'plan', '--config', configFile, '--input', input, '--output', output]);
+  const plan = JSON.parse(await fs.readFile(output, 'utf8'));
+  assert.equal(plan.fields[0].action, 'select');
+  assert.equal(plan.fields[0].value, 'Yes');
+ } finally {await fs.rm(temp, {recursive:true, force:true});}
+}
+
 const browser=await chromium.launch({headless:true,...(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
 try {
- const page=await browser.newPage(); let network=0;
+ const page=await browser.newPage({reducedMotion:'reduce'}); let network=0;
  page.on('request',r=>{if(/^https?:/.test(r.url()))network++;});
  const errors=[]; page.on('pageerror',e=>errors.push(e.message));
  await page.goto(new URL('../assets/setup.html',import.meta.url).href);
@@ -56,7 +98,9 @@ try {
  assert.match(await page.locator('[data-step="7"]').innerText(),/Target country: Sampleland/);
  assert.match(await page.locator('[data-step="7"]').innerText(),/will need it later/);
  const finished=page.waitForEvent('download');await save();
- const data=JSON.parse(await fs.readFile(await (await finished).path(),'utf8'));
+ const setupFile=await (await finished).path();
+ await verifyDownloadedSearch(setupFile);
+ const data=JSON.parse(await fs.readFile(setupFile,'utf8'));
  assert.equal(data.profile.identity.name,'Alex Example');
  assert.equal(data.profile.search.preferred_base,85000);
  assert.deepEqual(data.profile.search.sources,[]);
@@ -85,5 +129,5 @@ try {
  await page.getByRole('button',{name:'Clear form'}).click();
  assert.equal(await page.locator('#resume_source').inputValue(),'');
  assert.equal(network,0);assert.deepEqual(errors,[]);
- console.log('PASS: résumé first, corrections and prefilling, scoped chat opt-in and opt-out, navigation, saved choices, offline export, mobile width and reset');
+ console.log('PASS: downloaded preferences through discovery and autofill, résumé first, corrections and prefilling, scoped chat opt-in and opt-out, navigation, saved choices, offline export, mobile width and reset');
 } finally {await browser.close();}

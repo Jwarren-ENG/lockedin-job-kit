@@ -77,6 +77,9 @@ class Workflow(unittest.TestCase):
             with self.subTest(need=need):
                 profile['search']['sponsorshipNeed'] = need
                 self.assertEqual(kit.sponsorship_fit(profile, job)[0], expected)
+        profile['search']['sponsorshipNeed'] = 'none'
+        no_support = dict(evidence, now='unavailable', quote='No employer sponsorship now or later.')
+        self.assertEqual(kit.sponsorship_fit(profile, dict(job, workAuthorizationEvidence=no_support))[0], 'compatible')
         profile['search']['sponsorshipNeed'] = 'future'
         for patch in [{'country': 'Elsewhere'}, {'quote': '  '}, {'officialPostingVerified': 'true'},
                       {'postingUrl': url+'/other'}, {'postingUrl': 'not a URL'}, {'future': 'unknown'},
