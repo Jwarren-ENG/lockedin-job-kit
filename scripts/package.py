@@ -47,7 +47,7 @@ def package(destination):
 
     # Include the reading material offline. Only Advanced needs the executable tools.
     guides = ['BEGINNER.md', 'ADVANCED.md', 'LOCAL.md', 'OPTIONAL_OBSIDIAN.md',
-              'START_HERE.md', 'docs/index.html', 'references/obsidian.md', 'references/hosts.md',
+              'START_HERE.md', 'assets/setup.html', 'docs/index.html', 'references/obsidian.md', 'references/hosts.md',
               'references/tracking.md', 'skills/obsidian/SKILL.md', 'LICENSE']
     shared = {name: allowed[name] for name in guides}
     shared['CHAT_STARTER.txt'] = allowed['CHAT_STARTER.txt']
@@ -63,9 +63,11 @@ def package(destination):
             f'# #LOCKEDIN Job Kit | {tier.title()}\n\n'
             f'Open [{guide}]({guide}) for setup. Copy [{starter}]({starter}) into a new private chat. '
             'Your first step is to share and review your résumé. Next, answer only the missing details.\n\n'
+            'For the offline form, open [browser setup](assets/setup.html). Job preferences includes the optional '
+            'work authorization check. Bring your reviewed setup to the same chat.\n\n'
             'Open the [workload planner](docs/index.html) to estimate daily and weekly effort offline.\n\n'
             'The other guides are included for offline reading. Desktop tools referenced in the Advanced guide '
-            'come with the separate Advanced download.\n'
+            'are in the [current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip).\n'
         ).encode()
         outputs.append(emit(f'lockedin-{tier}.zip', members))
 

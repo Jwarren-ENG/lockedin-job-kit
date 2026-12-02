@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from package import package
+from package import ROOT, package
 
 
 class EditionTests(unittest.TestCase):
@@ -25,7 +25,11 @@ class EditionTests(unittest.TestCase):
                     files = set(bundle.namelist())
                     self.assertIn(starter, files)
                     self.assertIn(starter, bundle.read('START HERE.txt').decode())
-                    self.assertIn('README.md', files)
+                    source_starter = 'editions/LOCAL_STARTER.txt' if tier == 'local' else starter
+                    self.assertEqual(bundle.read(starter), (ROOT/source_starter).read_bytes())
+                    self.assertIn(b'internationalStudentMode', bundle.read(starter))
+                    self.assertEqual(bundle.read('assets/setup.html'), (ROOT/'assets/setup.html').read_bytes())
+                    self.assertNotIn(b'releases/latest/download', bundle.read('README.md'))
                     self.assertIn('OPTIONAL_OBSIDIAN.md', files)
                     self.assertEqual(bundle.read('docs/index.html'), (out/'lockedin-usage-planner.html').read_bytes())
                     self.assertEqual('scripts/jobkit.py' in files, tier == 'advanced')
@@ -33,7 +37,6 @@ class EditionTests(unittest.TestCase):
                     if tier == 'advanced':
                         manifest = json.loads(bundle.read('.codex-plugin/plugin.json'))
                         self.assertEqual(manifest['interface']['displayName'], '#LOCKEDIN Job Kit')
-                        self.assertIn('assets/setup.html', files)
                     for name in files:
                         if name.endswith('.md'):
                             body = bundle.read(name).decode()

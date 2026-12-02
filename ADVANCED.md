@@ -4,7 +4,7 @@ Choose Advanced if you want an assistant to maintain application files and revis
 
 ## Get the files ready
 
-1. Unzip the Advanced download. Make a second, private folder called **My Job Search** for your answers, résumés and tracker. The kit folder is the clean copy you can share.
+1. Unzip the [current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip) for the latest Advanced setup. Make a second, private folder called **My Job Search** for your answers, résumés and tracker. The kit folder is the clean copy you can share.
 2. In Codex, open the kit as a project. In Claude Desktop with Cowork, select the kit and grant access to the private folder when prompted. In a chat with file uploads, attach the starter or paste its text and save the results yourself. The [app instructions](START_HERE.md) cover each route.
 3. Open **editions/ADVANCED_STARTER.txt** and send its contents. Attach your résumé or paste your work history. You can start without a posting. If you prefer filling in a form, open **assets/setup.html** in your browser. It works offline. Save its downloaded answers in **My Job Search**, then attach them to the private setup conversation.
 4. Tell the assistant “Read the start instructions, interview me about the missing details and show me what you learned.” It should first read your résumé, list the facts it found and ask you to confirm them. After that, it offers the history choice below and asks for missing application details. It can initialize the tracker once you authorize the folder. CSV works with common spreadsheet apps. The assistant should open the resulting file and show its location.

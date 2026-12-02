@@ -49,7 +49,7 @@ The setup form opens in your existing browser. Node.js and developer build tools
 
 ### Open the setup form
 
-1. Download the [desktop ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/releases/latest/download/job-search-kit.zip) and unzip it. If your computer asks where to extract it, choose a new folder called `job-search-kit`. You don't need to build the interface.
+1. Download the [current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip) and unzip it. If your computer asks where to extract it, choose a new folder called `job-search-kit`. You don't need to build the interface.
 2. Open **assets/setup.html** in your browser. Start by pasting your résumé text or choosing a text file. Check the extracted facts, then step through the missing details and permissions. You can paste from a PDF or Word file, or use the assistant to read the original attachment. All choices start off. Download your private setup file somewhere outside this repository.
 3. Open the kit in your assistant using an option below. Attach your existing résumé, and your downloaded setup file through the assistant's normal file controls.
 4. Paste this:
@@ -62,7 +62,7 @@ The setup form opens in your existing browser. Node.js and developer build tools
 
 **Claude Code:** From the unzipped folder run `claude --plugin-dir .`, then `/job-search-kit:start`.
 
-**Claude Desktop / Cowork:** Use its custom plugin upload flow to upload the release ZIP or `.plugin` file, if your account supports it. Otherwise, grant Cowork access to the unzipped folder and use the prompt above. Select a separate private folder for your data.
+**Claude Desktop / Cowork:** Grant Cowork access to the extracted main folder and use the prompt above. If your account requires a plugin upload, build the package from this same checkout with `python3 scripts/package.py dist` and upload `dist/job-search-kit.plugin`. Select a separate private folder for your data.
 
 Ask your desktop assistant to show which tools it can use in this session. If an option is unavailable, you can still use the chat steps above and save the tracker yourself.
 
