@@ -4,10 +4,15 @@ Choose Advanced if you want an assistant to maintain application files and revis
 
 ## Get the files ready
 
-1. Unzip the [current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip) for the latest Advanced setup. Make a second, private folder called **My Job Search** for your answers, résumés and tracker. The kit folder is the clean copy you can share.
-2. In Codex, open the kit as a project. In Claude Desktop with Cowork, select the kit and grant access to the private folder when prompted. In a chat with file uploads, attach the starter or paste its text and save the results yourself. The [app instructions](START_HERE.md) cover each route.
-3. Open **editions/ADVANCED_STARTER.txt** and send its contents. Attach your résumé or paste your work history. You can start without a posting. If you prefer filling in a form, open **assets/setup.html** in your browser. It works offline. Save its downloaded answers in **My Job Search**, then attach them to the private setup conversation.
-4. Tell the assistant “Read the start instructions, interview me about the missing details and show me what you learned.” It should first read your résumé, list the facts it found and ask you to confirm them. After that, it offers the history choice below and asks for missing application details. It can initialize the tracker once you authorize the folder. CSV works with common spreadsheet apps. The assistant should open the resulting file and show its location.
+1. **Load the kit in the host you will use.** For ChatGPT or Claude, download the [native skill ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/raw/refs/heads/main/downloads/job-search-kit.zip). Upload the single skill folder, still zipped, in ChatGPT **Plugins → Skills → Add → Upload from your computer** or Claude **Customize → Skills → + → Create skill → Upload a skill**. Invoke `job-search-kit` by name in a private chat and check that the installed skill runs. If skill uploads are unavailable, paste `editions/ADVANCED_STARTER.txt` from the main archive. This loads the starter for one conversation only. [ChatGPT skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [Claude skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+2. **Connect your existing applicant mailbox.** In this host, select Gmail, iCloud Mail or Outlook Email if it offers your provider. Verify the account, authorize a read of one known application receipt and check its date against your copy. Leave sending off. If unavailable, keep mail updates manual. Ongoing monitoring is a later choice. [Mailbox setup](START_HERE.md#2-connect-the-mailbox-you-already-use-for-applications)
+3. **Connect Firecrawl MCP.** Start with the host’s native connector and ask it to return the title and official link for one public employer posting. Eligible students can redeem **STUDENTEDU** on the official site and verify the specific **10,000 student credit grant**. A general credit balance leaves that grant unconfirmed. [Host instructions](START_HERE.md#optional-firecrawl-setup) · [Firecrawl student program](https://www.firecrawl.dev/student-program)
+4. **Test the interactive browser in this chat.** Give access to one employer tab, site or individual action. Ask for the posting’s title and location and leave the form untouched. If the only working route is pasted text, record that limitation before planning a recurring search.
+5. **Start the private profile with your résumé.** Attach it or paste your work history. Confirm the extracted facts before reviewing any optional history and answering missing questions. Choose which answers may be reused, what information may be shared with whom, and which actions you authorize. The permissions table below covers file access, drafts, submissions and recurring checks.
+
+For desktop tracking, unzip the [full main archive](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip) and make a separate private folder called **My Job Search**. Codex can open the kit folder as a project. With Claude Desktop and Cowork, choose the folder through the app’s access controls. The full plugin includes tracking helpers and multiple skills. Use the [desktop setup](START_HERE.md#set-up-the-desktop-kit) for that route.
+
+If you prefer a form, open **assets/setup.html** from the extracted folder. Save the reviewed download privately and bring it to your setup chat. After authorizing the tracker folder, have the assistant save and reopen a sample row. Ask for the path and format it actually produced. CSV works with common spreadsheet apps.
 
 ## Choose whether to include earlier chats
 
@@ -25,9 +30,9 @@ For example, “helped with scheduling” could mean “Built a shift calendar t
 
 ## Choose where to look
 
-Ask for a shortlist of sources with a reason to use each. For an associate product search, the assistant might try [APM List](https://apmlist.com/), the relevant category in [Simplify’s new graduate list](https://github.com/SimplifyJobs/New-Grad-Positions) and employers hiring for that graduation year. A purchasing specialist might start with manufacturers in commuting range and a supply management association. A nurse might start with regional hospital systems and postings that specify the relevant license.
+Once you confirm your target, the kit proposes a shortlist of sources and explains why each belongs there. For an associate product search, the assistant might try [APM List](https://apmlist.com/), the relevant category in [Simplify’s new graduate list](https://github.com/SimplifyJobs/New-Grad-Positions) and employers hiring for that graduation year. A purchasing specialist might start with manufacturers in commuting range and a supply management association. A nurse might start with regional hospital systems and postings that specify the relevant license.
 
-Open a sample listing on the employer site. Check the actual duties, location, pay basis, start date and eligibility against your criteria. Keep useful sources in your private source list. Tell the assistant what it missed. An aggregator repost, a stale cohort or a page the assistant could not open should be labeled accordingly.
+Open a sample listing on the employer site. Check the actual duties, location, pay basis, start date and eligibility against your criteria. Record the source URL, pages or filters actually checked, check date and any access gaps in your private source list. Preserve the last successful check when a later attempt fails. The setup summary identifies the connections verified in this chat. Tell the assistant what it missed. An aggregator repost, a stale cohort or a page the assistant could not open should be labeled accordingly.
 
 ## Give the assistant the access you want
 
@@ -43,7 +48,7 @@ Start by choosing the job: research only, prepare drafts, or submit matching app
 | Job email | Select the intended account and authorize job related reads if desired. Check one known application message. Email monitoring does not authorize replies. |
 | Submission | Review the first draft and its attachments. Choose your daily cap and which roles or employers are in scope. A portal can require a fresh signature, login or user action even if standing preferences are saved. |
 
-Ask the assistant to read back the choices and list any missing information together. A confirmed reusable answer can be used again in scope. A new employer asking about its own conflict of interest needs facts about that employer. To change a choice, name it directly, for example “Stop sharing my permanent address. Keep preparing drafts.”
+The assistant reads back the choices and groups any missing information for your review. A confirmed reusable answer can be used again in scope. A new employer asking about its own conflict of interest needs facts about that employer. To change a choice, name it directly, for example “Stop sharing my permanent address. Keep preparing drafts.”
 
 ## Schedule your search
 

@@ -1,6 +1,6 @@
 # Resume workflow
 
-Use the user's own LaTeX as authority after factual confirmation. The blank asset is only for users without a template. Preserve original inputs. Do not bring the example author's private resume into another person's setup.
+Use the user's own LaTeX as authority after factual confirmation. The blank asset is only for users without a template. Preserve original inputs and the applicant’s chosen design, section order and page count. If a PDF or Word file cannot be faithfully edited or converted with the tools available, offer replacement bullet text and ask before changing templates. Do not bring the example author's private resume into another person's setup.
 
 Tailor bullet selection and wording to the role; never invent numbers, skill depth, titles, credentials or employment. Distinguish potential savings from realized savings, contribution from ownership and in-progress from completed projects. Reconcile LinkedIn differences with the person. Prefer removing less relevant content before shrinking text; preserve the user-approved page limit, normally one page.
 

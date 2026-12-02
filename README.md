@@ -1,10 +1,14 @@
 # #LOCKEDIN Job Kit
 
-Start by uploading your résumé. Confirm the facts the kit reads from it, then answer only what’s missing. The kit interviews you, finds places to look for those roles, and uses your own examples to tailor an application. A job link is optional.
+Use the kit to find openings, tailor your résumé with experience you can support, and track the version you used for each application. Start in the chat where you plan to do the work.
 
 ## Start with the current kit
 
-On GitHub, open the starter for your edition below and copy its text into a private chat. To use the guided browser form or the desktop tools, download and unzip the source from `main`. One ZIP includes all three starters and the offline setup form. [Browse current source](https://github.com/Jwarren-ENG/lockedin-job-kit/tree/main) · [Download current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip)
+1. **Load the skill.** Download the [native skill ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/raw/refs/heads/main/downloads/job-search-kit.zip). Upload this single skill folder, still zipped, through ChatGPT **Plugins → Skills → Add → Upload from your computer** or Claude **Customize → Skills → + → Create skill → Upload a skill**. In a private chat, invoke the installed `job-search-kit` by name and check that the host uses it. If you cannot upload it, paste your edition’s starter from the table below. That loads instructions for this conversation only. The full desktop plugin is a separate download. [ChatGPT skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [Claude skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+2. **Connect your applicant mailbox.** In the same host, select the existing Gmail, iCloud Mail or Outlook Email account you use for applications, if offered. Authorize a read of one known job message and check the result. Leave sending off. If you skip mail, update the tracker yourself. [Mailbox setup](START_HERE.md#2-connect-the-mailbox-you-already-use-for-applications)
+3. **Connect Firecrawl MCP.** Choose the host’s native Firecrawl connector first. Verify it can read one public employer posting and return its title and official link. Eligible students can redeem **STUDENTEDU** on Firecrawl’s site and check for the specific **10,000 student credit grant**. An ordinary balance leaves the grant unverified. [Firecrawl setup](START_HERE.md#optional-firecrawl-setup) · [Student program](https://www.firecrawl.dev/student-program)
+4. **Check the browser.** Prefer the interactive browser in this chat. Allow one employer tab or site for a read only test. Ask it to read the title and location without touching the form. If unavailable, paste the posting text and link.
+5. **Review your résumé first.** Confirm the facts it extracts, then answer missing questions. Choose which answers it can reuse and where. Authorize research, drafts, disclosures, submissions and scheduled checks separately. The setup summary shows which tools worked. Search results include the sources, pages and filters checked and any gaps.
 
 | Edition | Best for | Start here |
 | --- | --- | --- |
@@ -16,11 +20,11 @@ The dollar amounts are planning budgets. You can use any edition with tools you 
 
 Open the [workload planner in this checkout](docs/index.html) to estimate turns, review time, API charges, Codex purchased credits and local electricity at your daily pace. For included subscription usage, enter the allowance and reset window shown in your account. [Open the current browser preview](https://htmlpreview.github.io/?https://github.com/Jwarren-ENG/lockedin-job-kit/blob/main/docs/index.html). To use this version offline, download the HTML file from this checkout.
 
-For help connecting Firecrawl to read public postings, including the student credit offer, see [optional Firecrawl setup](START_HERE.md#optional-firecrawl-setup).
+For the offline form and desktop tools, unzip the full source. [Browse current source](https://github.com/Jwarren-ENG/lockedin-job-kit/tree/main) · [Download current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip)
 
-**Browser setup for any edition.** Open `assets/setup.html` in the extracted folder and review your résumé. In **Job preferences**, students on visas seeking US jobs can choose their work pathway, record whether they can work today, and separately record when they need employer sponsorship. Any question can stay open. Give the reviewed private download to your assistant with the edition starter. [Browser setup instructions](START_HERE.md#open-the-setup-form)
+**Browser setup for any edition.** Open `assets/setup.html` in the extracted folder. The first screen, **Set up your assistant**, walks through the skill, mailbox, Firecrawl and browser. Check or skip each connection in your chosen host, then continue to the private profile to review your résumé. In **Job preferences**, students on visas seeking US jobs can choose their work pathway, record whether they can work today, and separately record when they need employer sponsorship. Any question can stay open. Give the reviewed private download to the chat where you loaded the kit. [Browser setup instructions](START_HERE.md#open-the-setup-form)
 
-**First time in chat?** Open the [Lite starter text](CHAT_STARTER.txt), copy it into a private ChatGPT or Claude conversation and press Send. It should ask only for your résumé or work history first. After you check its summary, you can choose whether to use a specific past chat, then answer questions about roles, relocation, salary and other missing details. If you have never had a paid job, start with coursework, volunteering or a project you enjoyed.
+If you have never had a paid job, start with coursework, volunteering or a project you enjoyed. After you confirm the résumé summary, you can also choose whether to share a specific past conversation.
 
 **Returning?** Bring your saved search summary and tracker. Ask “Find the best new opening for me and show me which experience supports the résumé edit.” When you receive an interview invitation, the tracker can point you back to the résumé you sent.
 

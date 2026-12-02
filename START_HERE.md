@@ -2,23 +2,55 @@
 
 ## Use a chat
 
-Choose the [Beginner guide](BEGINNER.md), [Advanced guide](ADVANCED.md) or [Local guide](LOCAL.md). Have your latest résumé or work history handy. The kit first reads the résumé and asks you to confirm what it found. You then choose whether any specific past chat may supply extra context. It asks about the work you want and any remaining application details afterwards. If you are still writing your résumé, a few lines describing your work and education are enough to begin.
+Use the following steps in the app where you plan to search. A private chat and a résumé or a few lines of work history are enough to start. If a connection is unavailable or you prefer to skip it, continue to the next step. For a shorter walkthrough, see the [Beginner guide](BEGINNER.md). For recurring or offline work, see the [Advanced guide](ADVANCED.md) or [Local guide](LOCAL.md).
+
+### 1. Install and try the skill
+
+Download the [native skill ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/raw/refs/heads/main/downloads/job-search-kit.zip) and leave it zipped. The Skills uploader takes one skill folder containing `job-search-kit/SKILL.md`. The full desktop plugin and the main source archive have their own setup below.
 
 ### ChatGPT
 
-1. Open [ChatGPT](https://chatgpt.com/) and start a new private conversation.
-2. Select **+** next to the message box, choose **Add photos & files**, and select your résumé. You can also paste the relevant parts.
-3. Copy the [starter instructions](CHAT_STARTER.txt) into the message. A job description or an employer’s link is optional. If ChatGPT cannot open the link, paste the description. Send the message and answer any questions about your goals. [ChatGPT file help](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
+In the sidebar, open **Plugins → Skills → Add → Upload from your computer** and choose the native skill ZIP. Once it is available in Skills, start a private chat and ask “Use the installed job-search-kit skill to walk me through setup.” Check that the chat uses the skill listed as `job-search-kit`. Upload availability depends on your account and workspace. [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
 
 ### Claude
 
-1. Open [Claude](https://claude.ai/) and start a new private conversation.
-2. Select **+**, choose **Add files or photos**, and attach your résumé. You can drag it into the chat on a computer.
-3. Paste the [starter instructions](CHAT_STARTER.txt) and send them. Add a posting if you already have one. If your résumé is on another device, paste a short work history for now. [Claude file help](https://support.claude.com/en/articles/8241126-upload-files-to-claude)
+Open **Customize → Skills → + → Create skill → Upload a skill** and choose the native skill ZIP. Enable `job-search-kit`, then select it in a private chat if the picker is available, or ask “Use the installed job-search-kit skill to walk me through setup.” Check that Claude uses that skill. If your sidebar says **Plugins**, open it and filter for skills. [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [Claude’s updated Plugins page](https://support.claude.com/en/articles/17740565-manage-plugins-skills-and-connectors-from-one-plugins-page)
 
 ### Another chat app
 
-Paste the same starter text, your work history and the kind of job you want into a private conversation. If the app cannot browse, supply the text and date from the employer’s page yourself.
+If the ZIP or an upload option is unavailable, paste the [Lite starter](CHAT_STARTER.txt) into a private chat and send it. Record “starter loaded in this conversation.” To use it in a fresh chat, bring the starter and your saved summary.
+
+### 2. Connect the mailbox you already use for applications
+
+Choose your existing **Gmail**, **iCloud Mail** or **Outlook Email** account. In ChatGPT, open **Settings → Plugins**, select the mail app and choose **Connect** if prompted. In Claude, open **Customize → Connectors** or the connectors section of **Plugins**, and choose the service if offered. Check the selected address and permissions in the provider’s connection form. Enter credentials there. For iCloud Mail in ChatGPT, use your iCloud Mail address and an Apple app-specific password. [ChatGPT account connections](https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt) · [Claude connectors](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)
+
+Try one read you explicitly authorize. For example, “In my selected account, read only the application receipt with this subject from this employer. Report the date and whether it confirms submission. Leave the message as it is and send nothing.” Verify the result against the receipt. You can always share a relevant excerpt yourself. Record manual mail updates if you skip access, the provider is unavailable, or the account cannot read the message.
+
+### Optional Firecrawl setup
+
+**3. Connect Firecrawl MCP.** In your host’s directory, choose its native Firecrawl connector first. Connect the Firecrawl account you want to use and enable it in the search chat. If your host supports custom remote MCP connections, its sign-in endpoint is `https://mcp.firecrawl.dev/v2/mcp-oauth`. Enter it in the connector settings. Keep authentication details in the sign-in flow. [ChatGPT and Codex](https://docs.firecrawl.dev/integrations/chatgpt-codex) · [Claude and Claude Code](https://docs.firecrawl.dev/quickstarts/claude-code) · [Claude Desktop and Cowork](https://docs.firecrawl.dev/quickstarts/claude-desktop) · [Firecrawl MCP](https://docs.firecrawl.dev/mcp-server)
+
+**Student credits.** If eligible, sign up with your academic email, redeem **STUDENTEDU** under **Settings → Billing**, and complete the identity check on Firecrawl’s site. Look for confirmation that the **10,000 student credits** were awarded to that account. An ordinary balance alone leaves the student grant unverified. The offer is available once per eligible student for educational or personal projects. [Firecrawl student program](https://www.firecrawl.dev/student-program)
+
+**Test the connection separately.** Give the chat one public employer posting and ask “Use Firecrawl to read this page. What are the role title and official link?” Check both against the page and confirm Firecrawl handled the read. If it fails, record the limitation and continue with the browser or pasted text.
+
+### 4. Try the interactive browser in the same chat
+
+Prefer the browser built into your chat when available. Open one public employer posting and allow access just to that tab, site or action, using the narrowest option the host offers. Ask “Read the role title and work location from this page. Leave the form untouched.” Check both against the visible posting. If you can only open it in your own browser, paste the posting text, URL and date and record that you supplied it. [ChatGPT desktop browser](https://help.openai.com/en/articles/20001277-using-the-built-in-browser-in-the-chatgpt-desktop-app) · [Claude browser and computer access](https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork)
+
+### 5. Bring your résumé and choose what the kit may do
+
+Attach your résumé with the chat’s **+** button or paste your work history. Review the extracted titles, dates and accomplishments first. The kit keeps your original résumé layout and section order for tailored copies unless you choose a new design. If your host cannot preserve the layout, it offers replacement text you can put into your original file. You can also choose a specific past chat or paste an excerpt for this setup. Keep personal details, chat links and the tracker private. [ChatGPT file help](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt) · [Claude file help](https://support.claude.com/en/articles/8241126-upload-files-to-claude)
+
+After you confirm the résumé facts, the kit groups the remaining questions so you can answer just what is missing.
+
+* **Contact details.** Confirm the name, email and phone to use on applications. If an employer needs an address, specify which address it may receive. The place you want to work is a separate question.
+* **Job preferences and eligibility.** Review the work you want, where you can work, your pay range, start date and any work authorization or sponsorship requirements. Choose which answers may be reused and for which employers or countries.
+* **Voluntary questions.** You can skip this whole section. If you want help with questions about race or ethnicity, gender, military service or veteran status, you can answer in your own words, choose “prefer not to disclose” where offered, or decide each time. Saving an exact answer privately and sharing it on a matching employer form are separate choices. These answers stay out of your résumé and tracker.
+
+Decide what the kit may do. Choose research, drafting, disclosure, form filling, submission, mail monitoring and scheduling separately. For a first search, you can ask it to research one role and draft a résumé for your review.
+
+**What you’ll see after setup.** The kit reports which tools worked in this chat, which were skipped or failed, and which steps are manual. When you authorize a search, it lists each source by name and link, why it was chosen, and whether it requires sign-in. For sources it checked, it shows the date, pages or filters covered, and the employer posting it reached. Suggested sources stay marked unverified. If access stopped partway through, the report identifies what it could read and what is still unchecked.
 
 **What a first result looks like.** Suppose a posting asks for Excel and weekly reporting. Your résumé says you prepared a weekly inventory report in Excel. A good first draft keeps both details. If the posting also asks for SQL and your résumé is silent, the assistant should ask whether you have used it. Read the proposed wording before using it.
 
@@ -26,7 +58,7 @@ Paste the same starter text, your work history and the kind of job you want into
 
 At the end of a session, ask for a tracker you can save. A spreadsheet or a table in a note is enough. Keep the employer, role, posting link, current stage and exact résumé filename on each row. If you apply yourself, tell the assistant when you submitted or share the relevant part of the confirmation. An interview invitation and a scheduled interview are different stages.
 
-For repeat use in ChatGPT, create a private **Project** named *My Job Search*, add the starter text and your résumé to its sources, and start your next chat there. In Claude, add those files to the **Files** section of a private project if your account offers Projects. Keep the latest tracker there as well. You can also attach your saved tracker and starter to a fresh chat. [ChatGPT projects](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [Claude projects](https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects)
+For repeat use in ChatGPT, create a private **Project** named *My Job Search*, add your résumé and saved tracker to its sources, and start your next chat there. In Claude, add those files to the **Files** section of a private project if your account offers Projects. Keep the files current. Invoke the installed skill in the new chat, or paste the starter again if you chose the manual route. [ChatGPT projects](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [Claude projects](https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects)
 
 ## Set up the desktop kit
 
@@ -47,18 +79,10 @@ You need **one compatible assistant**, not every app below. Start on a computer;
 
 The setup form opens in your existing browser. Node.js and developer build tools are not needed to open it. Email connectors are connected inside your chosen assistant; the kit does not need your email password. Resume PDF creation uses the assistant's available LaTeX/PDF tools, which setup will check separately.
 
-### Optional Firecrawl setup
-
-Firecrawl lets your assistant read public employer postings. In **Job preferences**, select **Help me connect Firecrawl** to bring setup instructions into your chat. Leave it unchecked to skip. You can still use your usual browser or paste a posting.
-
-1. If you are enrolled in an eligible academic program, you can claim 10,000 credits once for educational or personal projects. Register with your academic email. In Settings → Billing, enter **STUDENTEDU**, then complete the ID check yourself on Firecrawl. [Student program and eligibility](https://www.firecrawl.dev/student-program)
-2. Open the Firecrawl connector for your assistant. Sign in and approve access through the browser. Keep passwords, ID documents, API keys and tokens out of chat and setup files. [ChatGPT and Codex](https://docs.firecrawl.dev/integrations/chatgpt-codex) · [Claude and Claude Code](https://docs.firecrawl.dev/quickstarts/claude-code) · [Claude Desktop and Cowork](https://docs.firecrawl.dev/quickstarts/claude-desktop) · [OAuth setup](https://docs.firecrawl.dev/mcp-server)
-3. In a chat with Firecrawl enabled, paste a public employer posting URL and ask “Use Firecrawl to read this listing. What are the job title and official link?” A matching title and link verify this connection. If the tool cannot read the listing, continue with a browser or pasted text.
-
 ### Open the setup form
 
 1. Download the [current main ZIP](https://github.com/Jwarren-ENG/lockedin-job-kit/archive/refs/heads/main.zip) and unzip it. If your computer asks where to extract it, choose a new folder called `job-search-kit`. You don't need to build the interface.
-2. Open **assets/setup.html** in your browser. Start by pasting your résumé text or choosing a text file. Check the extracted facts, then step through the missing details and permissions. You can paste from a PDF or Word file, or use the assistant to read the original attachment. All choices start off. Download your private setup file somewhere outside this repository.
+2. Open **assets/setup.html** in your browser. The first screen, **Set up your assistant**, covers the kit, mailbox, Firecrawl and browser. Check those connections in your chosen chat or skip them, then continue to the private profile. There, paste your résumé text or choose a text file. Check the extracted facts, then step through the missing details and permissions. You can paste from a PDF or Word file, or use the assistant to read the original attachment. All choices start off. Download your private setup file somewhere outside this repository.
 3. Open the kit in your assistant using an option below. Attach your existing résumé, and your downloaded setup file through the assistant's normal file controls.
 4. Paste this:
 
